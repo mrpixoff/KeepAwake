@@ -3,12 +3,20 @@ package io.github.mrpixoff.keepawake.ui
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
+import androidx.annotation.AttrRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.appcompat.R as AppCompatR
+import com.google.android.material.R as MaterialR
+import com.google.android.material.color.MaterialColors
 import io.github.mrpixoff.keepawake.AppContainer
+import io.github.mrpixoff.keepawake.R
 import io.github.mrpixoff.keepawake.databinding.ActivityOnboardingBinding
 import io.github.mrpixoff.keepawake.util.Permissions
 
@@ -46,13 +54,23 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun updatePermissionUi() {
         val writeGranted = AppContainer.canWriteSettings()
-        binding.onboardingWriteCheck.visibility = if (writeGranted) View.VISIBLE else View.INVISIBLE
+        renderPermissionIcon(binding.onboardingWriteCheck, writeGranted)
         binding.onboardingWriteSettingsButton.visibility = if (writeGranted) View.GONE else View.VISIBLE
 
         val notificationsGranted = Permissions.hasNotificationPermission(this)
-        binding.onboardingNotifyCheck.visibility = if (notificationsGranted) View.VISIBLE else View.INVISIBLE
+        renderPermissionIcon(binding.onboardingNotifyCheck, notificationsGranted)
         binding.onboardingNotificationsButton.visibility = if (notificationsGranted) View.GONE else View.VISIBLE
     }
+
+    private fun renderPermissionIcon(icon: ImageView, granted: Boolean) {
+        icon.setImageResource(if (granted) R.drawable.ic_check else R.drawable.ic_circle_outline)
+        icon.imageTintList = ColorStateList.valueOf(
+            themeColor(if (granted) AppCompatR.attr.colorPrimary else MaterialR.attr.colorOnSurfaceVariant)
+        )
+    }
+
+    private fun themeColor(@AttrRes attr: Int): Int =
+        MaterialColors.getColor(this, attr, Color.BLACK)
 
     private fun requestNotificationsPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

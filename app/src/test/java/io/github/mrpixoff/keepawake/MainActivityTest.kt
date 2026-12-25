@@ -8,8 +8,10 @@ import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import androidx.annotation.AttrRes
+import androidx.appcompat.R as AppCompatR
 import com.google.android.material.R as MaterialR
-import com.google.android.material.chip.Chip
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.color.MaterialColors
 import io.github.mrpixoff.keepawake.core.Constants
 import io.github.mrpixoff.keepawake.core.Preset
@@ -101,7 +103,7 @@ class MainActivityTest {
     fun preset_selection_is_persisted_for_the_tile() {
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
 
-        activity.findViewById<Chip>(R.id.radio30).isChecked = true
+        activity.findViewById<MaterialButtonToggleGroup>(R.id.presetGroup).check(R.id.radio30)
 
         assertEquals(Preset.MIN_30, AppContainer.selectedPreset())
     }
@@ -135,7 +137,7 @@ class MainActivityTest {
 
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
 
-        assertTrue(activity.findViewById<Chip>(R.id.radio30).isChecked)
+        assertTrue(activity.findViewById<MaterialButton>(R.id.radio30).isChecked)
     }
 
     @Test
@@ -145,8 +147,8 @@ class MainActivityTest {
 
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
 
-        assertTrue(activity.findViewById<Chip>(R.id.radio30).isChecked)
-        assertFalse(activity.findViewById<Chip>(R.id.radioIndefinite).isChecked)
+        assertTrue(activity.findViewById<MaterialButton>(R.id.radio30).isChecked)
+        assertFalse(activity.findViewById<MaterialButton>(R.id.radioIndefinite).isChecked)
     }
 
     @Test
@@ -160,8 +162,12 @@ class MainActivityTest {
             activity.findViewById<TextView>(R.id.timerText).text.toString()
         )
         assertEquals(
+            context.getString(R.string.timer_caption_timed),
+            activity.findViewById<TextView>(R.id.heroSubtitle).text.toString()
+        )
+        assertEquals(
             android.view.View.VISIBLE,
-            activity.findViewById<android.view.View>(R.id.timerLabel).visibility
+            activity.findViewById<android.view.View>(R.id.wavyProgress).visibility
         )
     }
 
@@ -198,11 +204,11 @@ class MainActivityTest {
 
         assertEquals(context.getString(R.string.toggle_off), button.text.toString())
         assertEquals(
-            themeColor(activity, MaterialR.attr.colorOnSecondaryContainer),
+            themeColor(activity, MaterialR.attr.colorOnTertiaryContainer),
             button.currentTextColor
         )
         assertEquals(
-            themeColor(activity, MaterialR.attr.colorSecondaryContainer),
+            themeColor(activity, MaterialR.attr.colorTertiaryContainer),
             button.backgroundTintList?.defaultColor
         )
     }
@@ -219,7 +225,7 @@ class MainActivityTest {
             button.currentTextColor
         )
         assertEquals(
-            themeColor(activity, MaterialR.attr.colorPrimary),
+            themeColor(activity, AppCompatR.attr.colorPrimary),
             button.backgroundTintList?.defaultColor
         )
     }

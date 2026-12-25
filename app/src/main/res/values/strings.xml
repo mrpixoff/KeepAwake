@@ -4,32 +4,31 @@
     <string name="help">Подсказка</string>
     <string name="back">Назад</string>
 
-    <string name="hero_state_idle">Выключено</string>
-    <string name="hero_state_active">Активно</string>
-    <string name="status_idle">Режим выключен</string>
+    <string name="status_idle">Экран спит по расписанию</string>
     <string name="status_active">Экран не гаснет</string>
+    <string name="hero_subtitle">Включите, когда экрану нельзя гаснуть</string>
     <string name="toggle_on">Включить</string>
     <string name="toggle_off">Выключить</string>
-    <string name="timer_idle">00:00</string>
     <string name="timer_indefinite">∞</string>
-    <string name="timer_remaining_label">Осталось</string>
-    <string name="hero_subtitle">Один тап — и экран не погаснет поверх любого приложения</string>
-    <string name="hero_subtitle_active">Экран останется включённым, пока вы не выключите режим</string>
+    <string name="timer_caption_timed">до автоотключения</string>
+    <string name="timer_caption_indefinite">без таймера</string>
 
     <string name="preset_section">Автоотключение</string>
     <string name="preset_indefinite">Бесконечно</string>
-    <string name="preset_15">15 мин</string>
-    <string name="preset_30">30 мин</string>
+    <string name="preset_15">15 минут</string>
+    <string name="preset_30">30 минут</string>
     <string name="preset_60">1 час</string>
+    <string name="preset_short_indefinite" translatable="false">∞</string>
+    <string name="preset_short_15">15м</string>
+    <string name="preset_short_30">30м</string>
+    <string name="preset_short_60">1ч</string>
 
     <string name="tile_title">Плитка в шторке</string>
-    <string name="tile_summary">Добавьте плитку «Удержание экрана» в быстрые настройки — режим будет включаться из любого приложения.</string>
+    <string name="tile_summary">Быстрое включение из Quick Settings</string>
 
     <string name="permission_section">Разрешения</string>
-    <string name="permission_write_settings">Изменение настроек экрана</string>
-    <string name="permission_write_settings_summary">Нужно, чтобы удерживать экран включённым</string>
-    <string name="permission_notifications">Уведомления в шторке</string>
-    <string name="permission_notifications_summary">Показывают статус и кнопку выключения</string>
+    <string name="permission_write_settings">Настройки экрана</string>
+    <string name="permission_notifications">Уведомления</string>
     <string name="allow">Разрешить</string>
     <string name="error_start_failed">Не удалось включить режим. Проверьте разрешение на изменение настроек экрана и попробуйте ещё раз.</string>
     <string name="error_stop_failed">Не удалось вернуть исходный таймаут экрана. Попробуйте выключить режим ещё раз.</string>
@@ -49,13 +48,13 @@
     <string name="notification_text_timed">Автоотключение по таймеру</string>
 
     <string name="onboarding_welcome">Добро пожаловать в KeepAwake</string>
-    <string name="onboarding_intro">Приложение удерживает экран включённым поверх любых приложений — в один тап из шторки или с главного экрана.</string>
+    <string name="onboarding_intro">Держит экран включённым поверх любых приложений. Включается с главного экрана или из плитки Quick Settings.</string>
     <string name="onboarding_step_permissions">Разрешения</string>
     <string name="onboarding_write_title">Настройки экрана</string>
-    <string name="onboarding_write_summary">Нужно, чтобы удерживать экран включённым</string>
+    <string name="onboarding_write_summary">Нужно для удержания экрана</string>
     <string name="onboarding_notify_title">Уведомления в шторке</string>
-    <string name="onboarding_notify_summary">Показывают статус и кнопку выключения</string>
+    <string name="onboarding_notify_summary">Статус и кнопка выключения</string>
     <string name="onboarding_step_tile">Плитка в быстрых настройках</string>
-    <string name="onboarding_tile_hint">Добавьте плитку «Удержание экрана» в верхнюю шторку Android: опустите шторку → нажмите карандаш → перетащите плитку наверх. Так режим включится из любого приложения.</string>
+    <string name="onboarding_tile_hint">Добавьте плитку «Удержание экрана» в верхнюю шторку Android: опустите шторку → нажмите карандаш → перетащите плитку наверх.</string>
     <string name="onboarding_continue">Продолжить</string>
 </resources>

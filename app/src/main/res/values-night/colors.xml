@@ -11,10 +11,17 @@
     <color name="md_theme_secondary_container">#FF5D3F3B</color>
     <color name="md_theme_on_secondary_container">#FFFFDAD5</color>
 
+    <color name="md_theme_tertiary">#FFA6D4AE</color>
+    <color name="md_theme_on_tertiary">#FF0F331B</color>
+    <color name="md_theme_tertiary_container">#FF274A30</color>
+    <color name="md_theme_on_tertiary_container">#FFC1EFC8</color>
+
     <color name="md_theme_surface">#FF191110</color>
     <color name="md_theme_on_surface">#FFF1DFDC</color>
     <color name="md_theme_surface_variant">#FF524341</color>
     <color name="md_theme_on_surface_variant">#FFD7C1BE</color>
+    <color name="md_theme_surface_dim">#FF191110</color>
+    <color name="md_theme_surface_bright">#FF403736</color>
 
     <color name="md_theme_surface_container_lowest">#FF130C0B</color>
     <color name="md_theme_surface_container_low">#FF211917</color>
@@ -24,4 +31,8 @@
 
     <color name="md_theme_outline">#FFA08C89</color>
     <color name="md_theme_outline_variant">#FF524341</color>
+
+    <color name="md_theme_inverse_surface">#FFF1DFDC</color>
+    <color name="md_theme_inverse_on_surface">#FF342F2E</color>
+    <color name="md_theme_inverse_primary">#FFA23A32</color>
 </resources>

@@ -7,12 +7,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.appcompat.R as AppCompatR
 import com.google.android.material.R as MaterialR
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.chip.Chip
-import com.google.android.material.chip.ChipGroup
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.color.MaterialColors
 import io.github.mrpixoff.keepawake.core.Preset
 import io.github.mrpixoff.keepawake.databinding.ActivityMainBinding
@@ -26,6 +26,7 @@ import io.github.mrpixoff.keepawake.fakes.FakeSystemSettingsGateway
 import io.github.mrpixoff.keepawake.fakes.FakeTimerScheduler
 import io.github.mrpixoff.keepawake.fakes.FakeWriteSettingsGuard
 import io.github.mrpixoff.keepawake.ui.MainActivity
+import io.github.mrpixoff.keepawake.ui.WavyProgressView
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -107,13 +108,17 @@ class ResourcesSmokeTest {
         assertTrue(binding.permissionsCard is MaterialCardView)
         assertTrue(binding.toggleButton is MaterialButton)
         assertTrue(binding.helpButton is MaterialButton)
-        assertTrue(binding.presetChipGroup is ChipGroup)
-        assertTrue(binding.presetChipGroup.isSingleSelection)
-        assertTrue(binding.radioIndefinite is Chip)
-        val minTouchPx = (48 * app.resources.displayMetrics.density).toInt()
-        listOf(binding.radioIndefinite, binding.radio15, binding.radio30, binding.radio60).forEach { chip ->
-            assertTrue("Preset chips need a >= 48dp touch target", chip.minHeight >= minTouchPx)
+        assertTrue(binding.presetGroup is MaterialButtonToggleGroup)
+        assertTrue(binding.presetGroup.isSingleSelection)
+        assertTrue(binding.presetGroup.isSelectionRequired)
+        assertTrue(binding.radioIndefinite is MaterialButton)
+        val density = app.resources.displayMetrics.density
+        val minTouchPx = (48 * density).toInt()
+        listOf(binding.radioIndefinite, binding.radio15, binding.radio30, binding.radio60).forEach { button ->
+            assertTrue("Preset buttons need a >= 48dp touch target", button.minHeight >= minTouchPx)
         }
+        assertTrue(binding.wavyProgress is WavyProgressView)
+        assertEquals(32f * density, binding.statusCard.radius, 0.5f)
     }
 
     @Test
@@ -145,7 +150,7 @@ class ResourcesSmokeTest {
     fun theme_exposes_required_material3_color_roles() {
         val context: Context = ContextThemeWrapper(app, R.style.Theme_KeepAwake)
         val roles = listOf(
-            MaterialR.attr.colorPrimary,
+            AppCompatR.attr.colorPrimary,
             MaterialR.attr.colorOnPrimary,
             MaterialR.attr.colorSurface,
             MaterialR.attr.colorSurfaceContainer,

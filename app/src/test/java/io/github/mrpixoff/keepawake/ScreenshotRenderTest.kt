@@ -82,7 +82,7 @@ class ScreenshotRenderTest {
     fun main_light_standby() {
         setTheme(night = false)
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        render(activity, "01_main_light_standby.png", expectedText = "Режим выключен")
+        render(activity, "01_main_light_standby.png", expectedText = "Экран спит по расписанию")
     }
 
     @Test
@@ -97,7 +97,7 @@ class ScreenshotRenderTest {
     fun main_dark_standby() {
         setTheme(night = true)
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        render(activity, "03_main_dark_standby.png", expectedText = "Режим выключен")
+        render(activity, "03_main_dark_standby.png", expectedText = "Экран спит по расписанию")
     }
 
     @Test

@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.annotation.AttrRes
 import androidx.appcompat.app.AppCompatActivity
@@ -15,8 +16,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.appcompat.R as AppCompatR
 import com.google.android.material.R as MaterialR
-import com.google.android.material.chip.Chip
 import com.google.android.material.color.MaterialColors
 import io.github.mrpixoff.keepawake.AppContainer
 import io.github.mrpixoff.keepawake.R
@@ -26,6 +27,7 @@ import io.github.mrpixoff.keepawake.core.StopReason
 import io.github.mrpixoff.keepawake.databinding.ActivityMainBinding
 import io.github.mrpixoff.keepawake.service.KeepAwakeService
 import io.github.mrpixoff.keepawake.util.Permissions
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -45,9 +47,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         applySelectedPreset(AppContainer.selectedPreset(), persist = false)
-        binding.presetChipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
-            if (syncingPresets) return@setOnCheckedStateChangeListener
-            val checkedId = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
+        binding.presetGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (syncingPresets || !isChecked) return@addOnButtonCheckedListener
             applySelectedPreset(presetFor(checkedId), persist = true)
         }
 
@@ -65,7 +66,17 @@ class MainActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                AppContainer.controller().state.collect { render(it) }
+                launch {
+                    AppContainer.controller().state.collect { render(it) }
+                }
+                launch {
+                    // Refresh the countdown and wave progress a few times per second.
+                    while (true) {
+                        delay(TIMER_TICK_MS)
+                        val state = AppContainer.controller().state.value
+                        if (state.isActive) renderTimer(state)
+                    }
+                }
             }
         }
     }
@@ -73,6 +84,11 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (::binding.isInitialized) updatePermissionUi()
+    }
+
+    override fun onStop() {
+        if (::binding.isInitialized) binding.wavyProgress.setActive(false)
+        super.onStop()
     }
 
     private fun toggle() {
@@ -103,63 +119,71 @@ class MainActivity : AppCompatActivity() {
     private fun render(state: KeepAwakeState) {
         val active = state.isActive
         binding.statusText.setText(if (active) R.string.status_active else R.string.status_idle)
-        binding.heroStateLabel.setText(if (active) R.string.hero_state_active else R.string.hero_state_idle)
-        binding.heroSubtitle.setText(if (active) R.string.hero_subtitle_active else R.string.hero_subtitle)
-        binding.heroStateLabel.setTextColor(
-            themeColor(if (active) MaterialR.attr.colorPrimary else MaterialR.attr.colorOnSurfaceVariant)
+        binding.heroSubtitle.setText(
+            when {
+                !active -> R.string.hero_subtitle
+                state.preset == Preset.INDEFINITE -> R.string.timer_caption_indefinite
+                else -> R.string.timer_caption_timed
+            }
         )
 
-        binding.timerText.text = timerLabel(state)
-        // Tabular figures keep the countdown from jittering while it is running.
-        binding.timerText.fontFeatureSettings = if (active) "tnum" else null
-        binding.timerLabel.visibility = if (active && state.preset != Preset.INDEFINITE) {
-            View.VISIBLE
-        } else {
-            View.GONE
-        }
+        binding.timerText.visibility = if (active) View.VISIBLE else View.GONE
+        binding.wavyProgress.visibility = if (active) View.VISIBLE else View.GONE
+        binding.wavyProgress.setActive(active)
+        renderTimer(state)
 
         // The highlighted preset must match the preset the running mode actually uses.
         if (active) {
             applySelectedPreset(state.preset, persist = false)
         }
 
-        // Idle: filled primary action. Active: calm tonal stop action.
-        if (active) {
-            binding.toggleButton.backgroundTintList =
-                ColorStateList.valueOf(themeColor(MaterialR.attr.colorSecondaryContainer))
-            binding.toggleButton.setTextColor(
-                ColorStateList.valueOf(themeColor(MaterialR.attr.colorOnSecondaryContainer))
-            )
-        } else {
-            binding.toggleButton.backgroundTintList =
-                ColorStateList.valueOf(themeColor(MaterialR.attr.colorPrimary))
-            binding.toggleButton.setTextColor(
-                ColorStateList.valueOf(themeColor(MaterialR.attr.colorOnPrimary))
-            )
-        }
+        // Idle: filled primary action. Active: a distinct tonal stop action.
+        val backgroundAttr = if (active) MaterialR.attr.colorTertiaryContainer else AppCompatR.attr.colorPrimary
+        val foregroundAttr = if (active) MaterialR.attr.colorOnTertiaryContainer else MaterialR.attr.colorOnPrimary
+        val foreground = ColorStateList.valueOf(themeColor(foregroundAttr))
+        binding.toggleButton.backgroundTintList = ColorStateList.valueOf(themeColor(backgroundAttr))
+        binding.toggleButton.setTextColor(foreground)
+        binding.toggleButton.setIconResource(if (active) R.drawable.ic_stop else R.drawable.ic_power)
+        binding.toggleButton.iconTint = foreground
         binding.toggleButton.setText(if (active) R.string.toggle_off else R.string.toggle_on)
     }
 
-    private fun timerLabel(state: KeepAwakeState): String {
-        if (!state.isActive) return getString(R.string.timer_idle)
-        if (state.preset == Preset.INDEFINITE) return getString(R.string.timer_indefinite)
-        val remaining = (AppContainer.controller().remainingMs() ?: 0L).coerceAtLeast(0L)
+    private fun renderTimer(state: KeepAwakeState) {
+        if (!state.isActive) {
+            binding.timerText.text = ""
+            binding.timerText.fontFeatureSettings = null
+            binding.wavyProgress.setProgress(0f)
+            return
+        }
+
+        // Tabular figures keep the countdown from jittering while it is running.
+        binding.timerText.fontFeatureSettings = "tnum"
+        val controller = AppContainer.controller()
+        if (state.preset == Preset.INDEFINITE) {
+            binding.timerText.text = getString(R.string.timer_indefinite)
+            binding.wavyProgress.setProgress(1f)
+            return
+        }
+
+        val remaining = (controller.remainingMs() ?: 0L).coerceAtLeast(0L)
         val totalSeconds = (remaining + 999L) / 1_000L
-        return String.format(
+        binding.timerText.text = String.format(
             Locale.US,
             "%02d:%02d",
             totalSeconds / 60L,
             totalSeconds % 60L
         )
+        val totalMs = state.preset.durationMs?.coerceAtLeast(1L) ?: 1L
+        binding.wavyProgress.setProgress(remaining.toFloat() / totalMs.toFloat())
     }
 
     private fun updatePermissionUi() {
         val writeGranted = AppContainer.canWriteSettings()
-        binding.writeSettingsCheck.visibility = if (writeGranted) View.VISIBLE else View.INVISIBLE
+        renderPermissionIcon(binding.writeSettingsCheck, writeGranted)
         binding.buttonWriteSettings.visibility = if (writeGranted) View.GONE else View.VISIBLE
 
         val notificationsGranted = Permissions.hasNotificationPermission(this)
-        binding.notificationsCheck.visibility = if (notificationsGranted) View.VISIBLE else View.INVISIBLE
+        renderPermissionIcon(binding.notificationsCheck, notificationsGranted)
         binding.buttonNotifications.visibility = if (notificationsGranted) View.GONE else View.VISIBLE
 
         binding.permissionsCard.visibility = if (writeGranted && notificationsGranted) {
@@ -167,6 +191,13 @@ class MainActivity : AppCompatActivity() {
         } else {
             View.VISIBLE
         }
+    }
+
+    private fun renderPermissionIcon(icon: ImageView, granted: Boolean) {
+        icon.setImageResource(if (granted) R.drawable.ic_check else R.drawable.ic_circle_outline)
+        icon.imageTintList = ColorStateList.valueOf(
+            themeColor(if (granted) AppCompatR.attr.colorPrimary else MaterialR.attr.colorOnSurfaceVariant)
+        )
     }
 
     private fun requestNotificationsPermission() {
@@ -188,11 +219,7 @@ class MainActivity : AppCompatActivity() {
             Preset.MIN_30 -> R.id.radio30
             Preset.HOUR_1 -> R.id.radio60
         }
-        val target = binding.presetChipGroup.findViewById<Chip>(targetId)
-        if (!target.isChecked) target.isChecked = true
-        listOf(binding.radioIndefinite, binding.radio15, binding.radio30, binding.radio60).forEach { chip ->
-            if (chip.id != targetId && chip.isChecked) chip.isChecked = false
-        }
+        binding.presetGroup.check(targetId)
         syncingPresets = false
         if (persist) AppContainer.setSelectedPreset(preset)
     }
@@ -212,5 +239,6 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val REQUEST_NOTIFICATIONS = 1001
+        const val TIMER_TICK_MS = 250L
     }
 }

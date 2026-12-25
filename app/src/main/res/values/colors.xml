@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Material 3 light palette: warm neutral surfaces with a muted brick accent.
-         values-night/colors.xml provides the dark counterpart. -->
+    <!-- Material 3 light palette: warm neutral surfaces, brick primary and a soft
+         green tertiary. values-night/colors.xml provides the dark counterpart. -->
     <color name="md_theme_primary">#FFA23A32</color>
     <color name="md_theme_on_primary">#FFFFFFFF</color>
     <color name="md_theme_primary_container">#FFFFDAD5</color>
@@ -9,20 +9,31 @@
 
     <color name="md_theme_secondary">#FF775652</color>
     <color name="md_theme_on_secondary">#FFFFFFFF</color>
-    <color name="md_theme_secondary_container">#FFFFDAD5</color>
+    <color name="md_theme_secondary_container">#FFF5DDD9</color>
     <color name="md_theme_on_secondary_container">#FF2C1613</color>
+
+    <color name="md_theme_tertiary">#FF3F6B4A</color>
+    <color name="md_theme_on_tertiary">#FFFFFFFF</color>
+    <color name="md_theme_tertiary_container">#FFC1EFC8</color>
+    <color name="md_theme_on_tertiary_container">#FF00210E</color>
 
     <color name="md_theme_surface">#FFFDF8F7</color>
     <color name="md_theme_on_surface">#FF1F1A19</color>
     <color name="md_theme_surface_variant">#FFF2DFDC</color>
     <color name="md_theme_on_surface_variant">#FF524341</color>
+    <color name="md_theme_surface_dim">#FFE3D6D4</color>
+    <color name="md_theme_surface_bright">#FFFDF8F7</color>
 
     <color name="md_theme_surface_container_lowest">#FFFFFFFF</color>
     <color name="md_theme_surface_container_low">#FFF9F2F1</color>
-    <color name="md_theme_surface_container">#FFF5ECEB</color>
-    <color name="md_theme_surface_container_high">#FFEFE6E5</color>
-    <color name="md_theme_surface_container_highest">#FFE9E0DF</color>
+    <color name="md_theme_surface_container">#FFF3EBEA</color>
+    <color name="md_theme_surface_container_high">#FFEDE3E2</color>
+    <color name="md_theme_surface_container_highest">#FFE7DDDC</color>
 
     <color name="md_theme_outline">#FF857370</color>
     <color name="md_theme_outline_variant">#FFD7C1BE</color>
+
+    <color name="md_theme_inverse_surface">#FF342F2E</color>
+    <color name="md_theme_inverse_on_surface">#FFFAEFED</color>
+    <color name="md_theme_inverse_primary">#FFFFB4AB</color>
 </resources>
