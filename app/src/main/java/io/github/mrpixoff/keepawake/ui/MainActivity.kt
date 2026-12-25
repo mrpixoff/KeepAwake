@@ -3,14 +3,21 @@ package io.github.mrpixoff.keepawake.ui
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.View
-import androidx.activity.ComponentActivity
+import android.widget.Toast
+import androidx.annotation.AttrRes
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.R as MaterialR
+import com.google.android.material.chip.Chip
+import com.google.android.material.color.MaterialColors
 import io.github.mrpixoff.keepawake.AppContainer
 import io.github.mrpixoff.keepawake.R
 import io.github.mrpixoff.keepawake.core.KeepAwakeState
@@ -22,7 +29,7 @@ import io.github.mrpixoff.keepawake.util.Permissions
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private var syncingPresets = false
 
@@ -38,14 +45,11 @@ class MainActivity : ComponentActivity() {
         setContentView(binding.root)
 
         applySelectedPreset(AppContainer.selectedPreset(), persist = false)
-        listOf(binding.radioIndefinite, binding.radio15, binding.radio30, binding.radio60)
-            .forEach { radio ->
-                radio.setOnCheckedChangeListener { button, checked ->
-                    if (checked && !syncingPresets) {
-                        applySelectedPreset(presetFor(button.id), persist = true)
-                    }
-                }
-            }
+        binding.presetChipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
+            if (syncingPresets) return@setOnCheckedStateChangeListener
+            val checkedId = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            applySelectedPreset(presetFor(checkedId), persist = true)
+        }
 
         binding.toggleButton.setOnClickListener { toggle() }
         binding.buttonWriteSettings.setOnClickListener {
@@ -74,8 +78,11 @@ class MainActivity : ComponentActivity() {
     private fun toggle() {
         val controller = AppContainer.controller()
         if (controller.state.value.isActive) {
-            controller.stop(StopReason.USER)
+            val stopped = controller.stop(StopReason.USER)
             KeepAwakeService.stop(this)
+            if (stopped.isFailure) {
+                Toast.makeText(this, R.string.error_stop_failed, Toast.LENGTH_LONG).show()
+            }
             return
         }
         if (!AppContainer.canWriteSettings()) {
@@ -83,58 +90,54 @@ class MainActivity : ComponentActivity() {
             return
         }
         val preset = AppContainer.selectedPreset()
-        if (controller.start(preset).isSuccess) {
-            if (KeepAwakeService.start(this, preset).isFailure) {
-                controller.stop(StopReason.ERROR)
-            }
+        if (controller.start(preset).isFailure) {
+            Toast.makeText(this, R.string.error_start_failed, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (KeepAwakeService.start(this, preset).isFailure) {
+            controller.stop(StopReason.ERROR)
+            Toast.makeText(this, R.string.error_start_failed, Toast.LENGTH_LONG).show()
         }
     }
 
     private fun render(state: KeepAwakeState) {
-        binding.statusText.text = if (state.isActive) {
-            getString(R.string.status_active)
-        } else {
-            getString(R.string.status_idle)
-        }
-        binding.heroSubtitle.text = if (state.isActive) {
-            getString(R.string.hero_subtitle_active)
-        } else {
-            getString(R.string.hero_subtitle)
-        }
+        val active = state.isActive
+        binding.statusText.setText(if (active) R.string.status_active else R.string.status_idle)
+        binding.heroStateLabel.setText(if (active) R.string.hero_state_active else R.string.hero_state_idle)
+        binding.heroSubtitle.setText(if (active) R.string.hero_subtitle_active else R.string.hero_subtitle)
+        binding.heroStateLabel.setTextColor(
+            themeColor(if (active) MaterialR.attr.colorPrimary else MaterialR.attr.colorOnSurfaceVariant)
+        )
+
         binding.timerText.text = timerLabel(state)
-        binding.timerLabel.visibility = if (state.isActive && state.preset != Preset.INDEFINITE) {
+        // Tabular figures keep the countdown from jittering while it is running.
+        binding.timerText.fontFeatureSettings = if (active) "tnum" else null
+        binding.timerLabel.visibility = if (active && state.preset != Preset.INDEFINITE) {
             View.VISIBLE
         } else {
             View.GONE
         }
 
         // The highlighted preset must match the preset the running mode actually uses.
-        if (state.isActive) {
+        if (active) {
             applySelectedPreset(state.preset, persist = false)
         }
 
-        if (state.isActive) {
-            binding.heroOrb.setBackgroundResource(R.drawable.bg_hero_orb_active)
-            binding.heroStateLabel.setText(R.string.hero_state_active)
-            binding.heroStateLabel.setTextColor(ContextCompat.getColor(this, R.color.accent))
-            binding.timerText.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
-            // Active mode = solid industrial red stop button.
-            binding.toggleButton.setBackgroundResource(R.drawable.bg_pill_off)
-            binding.toggleButton.setTextColor(ContextCompat.getColor(this, R.color.on_stop))
+        // Idle: filled primary action. Active: calm tonal stop action.
+        if (active) {
+            binding.toggleButton.backgroundTintList =
+                ColorStateList.valueOf(themeColor(MaterialR.attr.colorSecondaryContainer))
+            binding.toggleButton.setTextColor(
+                ColorStateList.valueOf(themeColor(MaterialR.attr.colorOnSecondaryContainer))
+            )
         } else {
-            binding.heroOrb.setBackgroundResource(R.drawable.bg_hero_orb_idle)
-            binding.heroStateLabel.setText(R.string.hero_state_idle)
-            binding.heroStateLabel.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
-            binding.timerText.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
-            // Idle mode = high-contrast monochrome call to action.
-            binding.toggleButton.setBackgroundResource(R.drawable.bg_pill_on)
-            binding.toggleButton.setTextColor(ContextCompat.getColor(this, R.color.on_accent))
+            binding.toggleButton.backgroundTintList =
+                ColorStateList.valueOf(themeColor(MaterialR.attr.colorPrimary))
+            binding.toggleButton.setTextColor(
+                ColorStateList.valueOf(themeColor(MaterialR.attr.colorOnPrimary))
+            )
         }
-        binding.toggleButton.text = if (state.isActive) {
-            getString(R.string.toggle_off)
-        } else {
-            getString(R.string.toggle_on)
-        }
+        binding.toggleButton.setText(if (active) R.string.toggle_off else R.string.toggle_on)
     }
 
     private fun timerLabel(state: KeepAwakeState): String {
@@ -152,11 +155,11 @@ class MainActivity : ComponentActivity() {
 
     private fun updatePermissionUi() {
         val writeGranted = AppContainer.canWriteSettings()
-        binding.writeSettingsCheck.visibility = if (writeGranted) View.VISIBLE else View.GONE
+        binding.writeSettingsCheck.visibility = if (writeGranted) View.VISIBLE else View.INVISIBLE
         binding.buttonWriteSettings.visibility = if (writeGranted) View.GONE else View.VISIBLE
 
         val notificationsGranted = Permissions.hasNotificationPermission(this)
-        binding.notificationsCheck.visibility = if (notificationsGranted) View.VISIBLE else View.GONE
+        binding.notificationsCheck.visibility = if (notificationsGranted) View.VISIBLE else View.INVISIBLE
         binding.buttonNotifications.visibility = if (notificationsGranted) View.GONE else View.VISIBLE
 
         binding.permissionsCard.visibility = if (writeGranted && notificationsGranted) {
@@ -179,10 +182,17 @@ class MainActivity : ComponentActivity() {
 
     private fun applySelectedPreset(preset: Preset, persist: Boolean) {
         syncingPresets = true
-        binding.radioIndefinite.isChecked = preset == Preset.INDEFINITE
-        binding.radio15.isChecked = preset == Preset.MIN_15
-        binding.radio30.isChecked = preset == Preset.MIN_30
-        binding.radio60.isChecked = preset == Preset.HOUR_1
+        val targetId = when (preset) {
+            Preset.INDEFINITE -> R.id.radioIndefinite
+            Preset.MIN_15 -> R.id.radio15
+            Preset.MIN_30 -> R.id.radio30
+            Preset.HOUR_1 -> R.id.radio60
+        }
+        val target = binding.presetChipGroup.findViewById<Chip>(targetId)
+        if (!target.isChecked) target.isChecked = true
+        listOf(binding.radioIndefinite, binding.radio15, binding.radio30, binding.radio60).forEach { chip ->
+            if (chip.id != targetId && chip.isChecked) chip.isChecked = false
+        }
         syncingPresets = false
         if (persist) AppContainer.setSelectedPreset(preset)
     }
@@ -193,6 +203,9 @@ class MainActivity : ComponentActivity() {
         R.id.radio60 -> Preset.HOUR_1
         else -> Preset.INDEFINITE
     }
+
+    private fun themeColor(@AttrRes attr: Int): Int =
+        MaterialColors.getColor(this, attr, Color.BLACK)
 
     private fun isLauncherIntent(intent: Intent?): Boolean =
         intent?.action == Intent.ACTION_MAIN && intent.categories?.contains(Intent.CATEGORY_LAUNCHER) == true

@@ -1,8 +1,8 @@
 <div align="center">
   <img src="docs/icon.png" width="96" height="96" alt="KeepAwake icon">
   <h1>KeepAwake</h1>
-  <p>Минималистичная утилита удержания экрана Android в стиле Nothing OS<br>
-  <sub>Minimalist Nothing OS-style keep-screen-on utility for Android</sub></p>
+  <p>Минималистичная утилита удержания экрана Android в стиле Material 3 (Material You)<br>
+  <sub>Minimalist Material 3 (Material You) keep-screen-on utility for Android</sub></p>
 
   <p>
     <img src="https://img.shields.io/badge/version-v0.9.0--beta-orange?style=flat-square" alt="Version v0.9.0-beta">
@@ -18,8 +18,8 @@
   </table>
 </div>
 
-> **Публичная бета / Public beta:** `v0.9.0-beta` (Pre-release). Основная логика покрыта 120 юнит-тестами, но поведение на разных OEM-прошивках может отличаться.  
-> Core logic is covered by 120 unit tests, but behavior may vary across OEM firmware.
+> **Публичная бета / Public beta:** `v0.9.0-beta` (Pre-release). Основная логика покрыта 144 юнит-тестами, но поведение на разных OEM-прошивках может отличаться.<br>
+> Core logic is covered by 144 unit tests, but behavior may vary across OEM firmware.
 
 ---
 
@@ -29,7 +29,7 @@
 - **Работает на агрессивных прошивках.** KeepAwake использует комбинацию `SCREEN_OFF_TIMEOUT` и `PowerManager.WakeLock` как страховку для оболочек вроде Realme UI, ColorOS, One UI, MIUI, которые могут сбрасывать нестандартно большой системный таймаут.
 - **Быстрая плитка в шторке.** Включайте и выключайте режим одним тапом из Quick Settings — поддержка Android 14–16 с актуальным `PendingIntent` API.
 - **Таймер автоотключения.** Бесконечный режим или автостоп через 15 / 30 / 60 минут.
-- **Nothing OS стиль.** Монохромные светлая/тёмная темы, monospace-типографика, понятные состояния `STANDBY` / `REC`.
+- **Material 3 (Material You).** Светлая и тёмная темы, динамические цвета обоев на Android 12+, спокойная типографика и понятные состояния.
 
 ## Why KeepAwake?
 
@@ -37,7 +37,7 @@
 - **Built for aggressive OEM skins.** KeepAwake combines `SCREEN_OFF_TIMEOUT` with a `PowerManager.WakeLock` safety net for shells like Realme UI, ColorOS, One UI, MIUI that may reset unusually large timeout values.
 - **Quick Settings tile.** Toggle the mode with one tap from the shade — Android 14–16 compatible, using the current `PendingIntent` tile API.
 - **Auto-off timer.** Run indefinitely or auto-stop after 15 / 30 / 60 minutes.
-- **Nothing OS look.** Monochrome light/dark themes, monospace typography, clear `STANDBY` / `REC` states.
+- **Material 3 (Material You).** Light and dark themes, wallpaper-based dynamic color on Android 12+, calm typography and clear states.
 
 ---
 

@@ -115,7 +115,7 @@ class SystemWiringTest {
         context = context,
         store = store,
         timeoutManager = ScreenTimeoutManager(gateway, store),
-        timer = CountDownTimerScheduler(),
+        timer = CountDownTimerScheduler(context),
         clock = SystemClockImpl(),
         writeSettingsGuard = AndroidWriteSettingsGuard(),
         notificationGuard = AndroidNotificationGuard()

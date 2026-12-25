@@ -44,7 +44,7 @@ class KeepAwakeTileServiceApi35Test {
     private val context = RuntimeEnvironment.getApplication()
     private val gateway = FakeSystemSettingsGateway(value = 6_000)
     private val store = FakeAppStateStore()
-    private val clock = FakeClock(nowMs = 1_000L)
+    private val clock = FakeClock(elapsedRealtimeMs = 1_000L)
     private lateinit var tileService: TestTileService
 
     @Before
@@ -142,6 +142,20 @@ class KeepAwakeTileServiceApi35Test {
     }
 
     @Test
+    fun click_rolls_back_mode_when_service_start_throws_an_exception() {
+        tileService.throwOnStart = java.io.IOException("binder died")
+
+        tileService.onClick()
+
+        assertFalse("A thrown service start must not leave a phantom mode", store.state.isActive)
+        assertEquals(
+            listOf(Constants.INDEFINITE_TIMEOUT_MS.toInt(), 6_000),
+            gateway.setCalls
+        )
+        assertEquals(Tile.STATE_INACTIVE, tileService.qsTile.state)
+    }
+
+    @Test
     fun tile_reports_error_state_when_permission_was_revoked() {
         AppContainer.controller().start(Preset.MIN_15)
         AppContainer.setWriteSettingsAllowedForTests(false)
@@ -158,8 +172,12 @@ class KeepAwakeTileServiceApi35Test {
         var collapsedIntent: Intent? = null
         var settingsResolvable = true
         var startResult: Result<Unit> = Result.success(Unit)
+        var throwOnStart: Exception? = null
 
-        override fun startModeService(preset: Preset): Result<Unit> = startResult
+        override fun startModeService(preset: Preset): Result<Unit> {
+            throwOnStart?.let { throw it }
+            return startResult
+        }
 
         override fun canResolve(intent: Intent): Boolean = settingsResolvable
 

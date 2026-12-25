@@ -54,7 +54,7 @@ object AppContainer {
         testClock = clock
     }
 
-    fun nowMs(): Long = (testClock ?: SystemClockImpl()).nowMs()
+    fun elapsedRealtimeMs(): Long = (testClock ?: SystemClockImpl()).elapsedRealtimeMs()
 
     fun canWriteSettings(): Boolean = testWriteSettingsAllowed
         ?: (AndroidWriteSettingsGuard() as WriteSettingsGuard).canWrite(context())
@@ -86,7 +86,7 @@ object AppContainer {
         val context = context()
         val store: AppStateStore = PrefsAppStateStore(context)
         val gateway = AndroidSystemSettingsGateway(context)
-        val timer: TimerScheduler = CountDownTimerScheduler()
+        val timer: TimerScheduler = CountDownTimerScheduler(context)
         val clock: Clock = SystemClockImpl()
         return KeepAwakeController(
             context = context,

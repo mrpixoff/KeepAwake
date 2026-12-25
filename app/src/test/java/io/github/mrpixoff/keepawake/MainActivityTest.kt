@@ -1,10 +1,16 @@
 package io.github.mrpixoff.keepawake
 
 import android.Manifest
+import android.graphics.Color
+import android.os.Looper
 import android.provider.Settings
+import android.view.View
 import android.widget.Button
-import android.widget.RadioButton
 import android.widget.TextView
+import androidx.annotation.AttrRes
+import com.google.android.material.R as MaterialR
+import com.google.android.material.chip.Chip
+import com.google.android.material.color.MaterialColors
 import io.github.mrpixoff.keepawake.core.Constants
 import io.github.mrpixoff.keepawake.core.Preset
 import io.github.mrpixoff.keepawake.domain.KeepAwakeController
@@ -17,10 +23,12 @@ import io.github.mrpixoff.keepawake.fakes.FakeTimerScheduler
 import io.github.mrpixoff.keepawake.fakes.FakeWriteSettingsGuard
 import io.github.mrpixoff.keepawake.service.KeepAwakeService
 import io.github.mrpixoff.keepawake.ui.MainActivity
+import io.github.mrpixoff.keepawake.ui.OnboardingActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -30,6 +38,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
@@ -50,7 +59,7 @@ class MainActivityTest {
             store = store,
             timeoutManager = ScreenTimeoutManager(gateway, store),
             timer = FakeTimerScheduler(),
-            clock = FakeClock(nowMs = 1_000L),
+            clock = FakeClock(elapsedRealtimeMs = 1_000L),
             writeSettingsGuard = FakeWriteSettingsGuard(canWrite = true),
             notificationGuard = FakeNotificationGuard(granted = true)
         )
@@ -92,7 +101,7 @@ class MainActivityTest {
     fun preset_selection_is_persisted_for_the_tile() {
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
 
-        activity.findViewById<RadioButton>(R.id.radio30).isChecked = true
+        activity.findViewById<Chip>(R.id.radio30).isChecked = true
 
         assertEquals(Preset.MIN_30, AppContainer.selectedPreset())
     }
@@ -126,7 +135,7 @@ class MainActivityTest {
 
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
 
-        assertTrue(activity.findViewById<android.widget.RadioButton>(R.id.radio30).isChecked)
+        assertTrue(activity.findViewById<Chip>(R.id.radio30).isChecked)
     }
 
     @Test
@@ -136,8 +145,8 @@ class MainActivityTest {
 
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
 
-        assertTrue(activity.findViewById<RadioButton>(R.id.radio30).isChecked)
-        assertFalse(activity.findViewById<RadioButton>(R.id.radioIndefinite).isChecked)
+        assertTrue(activity.findViewById<Chip>(R.id.radio30).isChecked)
+        assertFalse(activity.findViewById<Chip>(R.id.radioIndefinite).isChecked)
     }
 
     @Test
@@ -181,7 +190,7 @@ class MainActivityTest {
     }
 
     @Test
-    fun toggle_button_uses_stop_style_when_active() {
+    fun toggle_button_uses_tonal_stop_style_when_active() {
         AppContainer.controller().start(Preset.MIN_15)
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
 
@@ -189,21 +198,71 @@ class MainActivityTest {
 
         assertEquals(context.getString(R.string.toggle_off), button.text.toString())
         assertEquals(
-            androidx.core.content.ContextCompat.getColor(context, R.color.on_stop),
+            themeColor(activity, MaterialR.attr.colorOnSecondaryContainer),
             button.currentTextColor
+        )
+        assertEquals(
+            themeColor(activity, MaterialR.attr.colorSecondaryContainer),
+            button.backgroundTintList?.defaultColor
         )
     }
 
     @Test
-    fun toggle_button_uses_accent_style_when_idle() {
+    fun toggle_button_uses_filled_primary_style_when_idle() {
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
 
         val button = activity.findViewById<Button>(R.id.toggleButton)
 
         assertEquals(context.getString(R.string.toggle_on), button.text.toString())
         assertEquals(
-            androidx.core.content.ContextCompat.getColor(context, R.color.on_accent),
+            themeColor(activity, MaterialR.attr.colorOnPrimary),
             button.currentTextColor
+        )
+        assertEquals(
+            themeColor(activity, MaterialR.attr.colorPrimary),
+            button.backgroundTintList?.defaultColor
+        )
+    }
+
+    @Test
+    fun timer_uses_tabular_figures_only_while_active() {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        val timer = activity.findViewById<TextView>(R.id.timerText)
+        assertNull(timer.fontFeatureSettings)
+
+        AppContainer.controller().start(Preset.MIN_15)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals("tnum", timer.fontFeatureSettings)
+        assertEquals("15:00", timer.text.toString())
+    }
+
+    @Test
+    fun help_button_opens_onboarding_in_help_mode() {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+
+        activity.findViewById<View>(R.id.helpButton).performClick()
+
+        val next = Shadows.shadowOf(activity).nextStartedActivity
+        assertNotNull(next)
+        assertEquals(OnboardingActivity::class.java.name, next.component?.className)
+        assertTrue(next.getBooleanExtra(OnboardingActivity.EXTRA_FROM_HELP, false))
+    }
+
+    private fun themeColor(activity: MainActivity, @AttrRes attr: Int): Int =
+        MaterialColors.getColor(activity, attr, Color.BLACK)
+
+    @Test
+    fun toggle_button_shows_a_message_when_start_fails() {
+        gateway.failNextSet = true
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+
+        activity.findViewById<Button>(R.id.toggleButton).performClick()
+
+        assertFalse(store.state.isActive)
+        assertEquals(
+            context.getString(R.string.error_start_failed),
+            ShadowToast.getTextOfLatestToast()
         )
     }
 

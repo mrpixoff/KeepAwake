@@ -8,6 +8,9 @@ class FakeSystemSettingsGateway(var value: Int = 600_000) : SystemSettingsGatewa
         private set
     var failNextSet: Boolean = false
 
+    /** Simulates firmware that clamps values above this limit. */
+    var maxAllowedValue: Int? = null
+
     override fun getTimeoutMs(): Int {
         getCalls++
         return value
@@ -19,7 +22,8 @@ class FakeSystemSettingsGateway(var value: Int = 600_000) : SystemSettingsGatewa
             return false
         }
         setCalls.add(value)
-        this.value = value
+        val limit = maxAllowedValue
+        this.value = if (limit != null && value > limit) limit else value
         return true
     }
 }

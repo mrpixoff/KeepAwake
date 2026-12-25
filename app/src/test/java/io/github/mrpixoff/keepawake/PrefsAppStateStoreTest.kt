@@ -50,6 +50,49 @@ class PrefsAppStateStoreTest {
     }
 
     @Test
+    fun save_stores_preset_by_name_not_ordinal() {
+        store.save(KeepAwakeState.active(Preset.HOUR_1, 1_000L, 6_000))
+
+        assertEquals("HOUR_1", prefs.getString(Constants.PREF_PRESET, null))
+    }
+
+    @Test
+    fun load_migrates_legacy_numeric_preset_to_name() {
+        prefs.edit()
+            .putBoolean(Constants.PREF_IS_ACTIVE, true)
+            .putInt(Constants.PREF_PRESET, Preset.MIN_30.ordinal)
+            .putLong(Constants.PREF_STARTED_AT_MS, 1_000L)
+            .putLong(Constants.PREF_DEADLINE_MS, 1_801_000L)
+            .putInt(Constants.PREF_ORIGINAL_TIMEOUT_MS, 6_000)
+            .commit()
+
+        val state = store.load()
+
+        assertTrue(state.isActive)
+        assertEquals(Preset.MIN_30, state.preset)
+        assertEquals(1_801_000L, state.deadlineMs)
+        assertEquals("MIN_30", prefs.getString(Constants.PREF_PRESET, null))
+        assertEquals(state, store.load())
+    }
+
+    @Test
+    fun load_falls_back_to_indefinite_for_unknown_preset_name() {
+        prefs.edit()
+            .putBoolean(Constants.PREF_IS_ACTIVE, true)
+            .putString(Constants.PREF_PRESET, "SOMETHING_OLD")
+            .putLong(Constants.PREF_STARTED_AT_MS, 1_000L)
+            .putLong(Constants.PREF_DEADLINE_MS, -1L)
+            .putInt(Constants.PREF_ORIGINAL_TIMEOUT_MS, 6_000)
+            .commit()
+
+        val state = store.load()
+
+        assertTrue(state.isActive)
+        assertEquals(Preset.INDEFINITE, state.preset)
+        assertEquals(null, state.deadlineMs)
+    }
+
+    @Test
     fun load_falls_back_to_indefinite_for_corrupt_preset_ordinal() {
         prefs.edit()
             .putBoolean(Constants.PREF_IS_ACTIVE, true)

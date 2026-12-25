@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Monochrome industrial base (Nothing OS inspired) -->
-    <color name="background">#FF0A0A0A</color>
-    <color name="surface">#FF141414</color>
-    <color name="outline">#FF262626</color>
-    <color name="text_primary">#FFF5F5F5</color>
-    <color name="text_secondary">#FF737373</color>
+    <!-- Material 3 dark palette: warm near-black surfaces with a soft coral accent. -->
+    <color name="md_theme_primary">#FFFFB4AB</color>
+    <color name="md_theme_on_primary">#FF641200</color>
+    <color name="md_theme_primary_container">#FF86211B</color>
+    <color name="md_theme_on_primary_container">#FFFFDAD5</color>
 
-    <!-- Single brand accent: industrial red -->
-    <color name="accent">#FFD71921</color>
-    <color name="accent_deep">#FFE6333A</color>
-    <color name="accent_soft">#FF2A1214</color>
-    <color name="on_accent">#FF0A0A0A</color>
+    <color name="md_theme_secondary">#FFE7BDB7</color>
+    <color name="md_theme_on_secondary">#FF442A26</color>
+    <color name="md_theme_secondary_container">#FF5D3F3B</color>
+    <color name="md_theme_on_secondary_container">#FFFFDAD5</color>
 
-    <!-- Contrasting monochrome fill for the primary idle CTA -->
-    <color name="inverse">#FFF5F5F5</color>
-    <color name="inverse_pressed">#FFD6D6D6</color>
+    <color name="md_theme_surface">#FF191110</color>
+    <color name="md_theme_on_surface">#FFF1DFDC</color>
+    <color name="md_theme_surface_variant">#FF524341</color>
+    <color name="md_theme_on_surface_variant">#FFD7C1BE</color>
 
-    <color name="on_stop">#FFFFFFFF</color>
+    <color name="md_theme_surface_container_lowest">#FF130C0B</color>
+    <color name="md_theme_surface_container_low">#FF211917</color>
+    <color name="md_theme_surface_container">#FF261D1C</color>
+    <color name="md_theme_surface_container_high">#FF312826</color>
+    <color name="md_theme_surface_container_highest">#FF3C3231</color>
 
-    <color name="success">#FFF5F5F5</color>
-    <color name="success_soft">#FF1C1C1C</color>
-
-    <color name="status_bar">#FF0A0A0A</color>
-    <color name="nav_bar">#FF0A0A0A</color>
+    <color name="md_theme_outline">#FFA08C89</color>
+    <color name="md_theme_outline_variant">#FF524341</color>
 </resources>

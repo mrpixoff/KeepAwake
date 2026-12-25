@@ -6,14 +6,13 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.View
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import io.github.mrpixoff.keepawake.AppContainer
-import io.github.mrpixoff.keepawake.R
 import io.github.mrpixoff.keepawake.databinding.ActivityOnboardingBinding
 import io.github.mrpixoff.keepawake.util.Permissions
 
-class OnboardingActivity : ComponentActivity() {
+class OnboardingActivity : AppCompatActivity() {
     private lateinit var binding: ActivityOnboardingBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,6 +20,7 @@ class OnboardingActivity : ComponentActivity() {
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.onboardingToolbar.setNavigationOnClickListener { finish() }
         binding.onboardingWriteSettingsButton.setOnClickListener {
             startActivity(Permissions.writeSettingsIntent(this))
         }
@@ -46,11 +46,11 @@ class OnboardingActivity : ComponentActivity() {
 
     private fun updatePermissionUi() {
         val writeGranted = AppContainer.canWriteSettings()
-        binding.onboardingWriteCheck.visibility = if (writeGranted) View.VISIBLE else View.GONE
+        binding.onboardingWriteCheck.visibility = if (writeGranted) View.VISIBLE else View.INVISIBLE
         binding.onboardingWriteSettingsButton.visibility = if (writeGranted) View.GONE else View.VISIBLE
 
         val notificationsGranted = Permissions.hasNotificationPermission(this)
-        binding.onboardingNotifyCheck.visibility = if (notificationsGranted) View.VISIBLE else View.GONE
+        binding.onboardingNotifyCheck.visibility = if (notificationsGranted) View.VISIBLE else View.INVISIBLE
         binding.onboardingNotificationsButton.visibility = if (notificationsGranted) View.GONE else View.VISIBLE
     }
 

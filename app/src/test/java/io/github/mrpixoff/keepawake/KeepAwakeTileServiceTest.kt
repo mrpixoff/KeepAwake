@@ -39,7 +39,7 @@ class KeepAwakeTileServiceTest {
     private val timer = FakeTimerScheduler()
     private val writeGuard = FakeWriteSettingsGuard(canWrite = true)
     private lateinit var service: KeepAwakeTileService
-    private val clock = FakeClock(nowMs = 1_000L)
+    private val clock = FakeClock(elapsedRealtimeMs = 1_000L)
 
     @Before
     fun setUp() {

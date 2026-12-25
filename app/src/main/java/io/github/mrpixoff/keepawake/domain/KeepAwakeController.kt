@@ -15,6 +15,11 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * Single source of truth shared by Activity, Service and TileService.
  * State is mirrored to [AppStateStore] so it survives process death.
+ *
+ * Every transition that reads or writes the persisted state runs under one
+ * lock: a tile click and a button tap arriving at the same moment must not
+ * interleave `captureOriginal` / `applyActiveTimeout` and overwrite the
+ * original timeout with the "indefinite" value.
  */
 class KeepAwakeController(
     private val context: Context,
@@ -25,10 +30,11 @@ class KeepAwakeController(
     private val writeSettingsGuard: WriteSettingsGuard,
     private val notificationGuard: NotificationGuard
 ) {
+    private val transitionLock = Any()
     private val mutableState = MutableStateFlow(store.load())
     val state: StateFlow<KeepAwakeState> = mutableState.asStateFlow()
 
-    fun start(preset: Preset): Result<Unit> {
+    fun start(preset: Preset): Result<Unit> = synchronized(transitionLock) {
         if (!writeSettingsGuard.canWrite(context)) {
             return Result.failure(SecurityException("WRITE_SETTINGS is not granted"))
         }
@@ -40,7 +46,7 @@ class KeepAwakeController(
 
         val newState = KeepAwakeState.active(
             preset = preset,
-            startedAtMs = clock.nowMs(),
+            startedAtMs = clock.elapsedRealtimeMs(),
             originalTimeoutMs = original
         )
         store.save(newState)
@@ -55,7 +61,7 @@ class KeepAwakeController(
         return Result.success(Unit)
     }
 
-    fun stop(reason: StopReason): Result<Unit> {
+    fun stop(reason: StopReason): Result<Unit> = synchronized(transitionLock) {
         if (!store.load().isActive) return Result.success(Unit)
 
         timer.cancel()
@@ -89,14 +95,16 @@ class KeepAwakeController(
      * service from the background.
      */
     fun restoreOnProcessStart() {
-        if (!store.load().isActive) return
-        timer.cancel()
-        if (!timeoutManager.restoreOriginal()) return
-        store.clear()
-        mutableState.value = store.load()
+        synchronized(transitionLock) {
+            if (!store.load().isActive) return
+            timer.cancel()
+            if (!timeoutManager.restoreOriginal()) return
+            store.clear()
+            mutableState.value = store.load()
+        }
     }
 
-    fun remainingMs(nowMs: Long = clock.nowMs()): Long? {
+    fun remainingMs(nowMs: Long = clock.elapsedRealtimeMs()): Long? {
         val deadline = mutableState.value.deadlineMs ?: return null
         return (deadline - nowMs).coerceAtLeast(0L)
     }

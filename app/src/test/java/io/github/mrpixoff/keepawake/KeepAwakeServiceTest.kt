@@ -46,7 +46,7 @@ class KeepAwakeServiceTest {
             store = store,
             timeoutManager = ScreenTimeoutManager(gateway, store),
             timer = timer,
-            clock = FakeClock(nowMs = 1_000L),
+            clock = FakeClock(elapsedRealtimeMs = 1_000L),
             writeSettingsGuard = FakeWriteSettingsGuard(canWrite = true),
             notificationGuard = FakeNotificationGuard(granted = true)
         )
@@ -178,6 +178,19 @@ class KeepAwakeServiceTest {
         service.onDestroy()
 
         assertFalse(lock.isHeld)
+    }
+
+    @Test
+    fun onDestroy_removes_the_foreground_notification() {
+        startMode()
+        assertFalse(Shadows.shadowOf(service).isForegroundStopped)
+
+        service.onDestroy()
+
+        assertTrue(
+            "Stopping the service must call stopForeground(STOP_FOREGROUND_REMOVE)",
+            Shadows.shadowOf(service).isForegroundStopped
+        )
     }
 
     private fun startMode() {

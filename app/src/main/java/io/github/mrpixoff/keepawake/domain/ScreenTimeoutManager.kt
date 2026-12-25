@@ -1,5 +1,6 @@
 package io.github.mrpixoff.keepawake.domain
 
+import android.util.Log
 import io.github.mrpixoff.keepawake.core.Constants
 import io.github.mrpixoff.keepawake.data.AppStateStore
 import io.github.mrpixoff.keepawake.data.SystemSettingsGateway
@@ -22,15 +23,39 @@ class ScreenTimeoutManager(
     fun applyActiveTimeout(): Boolean {
         val value = Constants.INDEFINITE_TIMEOUT_MS
         if (value <= 0L || value > Int.MAX_VALUE) return false
-        return gateway.setTimeoutMs(value.toInt())
+        val requested = value.toInt()
+        if (!gateway.setTimeoutMs(requested)) return false
+        verifyApplied(requested, "active")
+        return true
     }
 
     fun restoreOriginal(): Boolean {
         val original = store.load().originalTimeoutMs ?: return true
-        return gateway.setTimeoutMs(original)
+        if (!gateway.setTimeoutMs(original)) return false
+        verifyApplied(original, "restore")
+        return true
     }
 
     fun hasSavedOriginal(): Boolean = store.load().originalTimeoutMs != null
 
     fun currentTimeoutMs(): Int = gateway.getTimeoutMs()
+
+    /**
+     * Some OEM firmwares clamp unusually large timeout values. We cannot always
+     * fix that (the WakeLock safety net covers it), but we log the mismatch so
+     * field reports are diagnosable.
+     */
+    private fun verifyApplied(expected: Int, operation: String) {
+        val actual = runCatching { gateway.getTimeoutMs() }.getOrNull() ?: return
+        if (actual != expected) {
+            Log.w(
+                TAG,
+                "SCREEN_OFF_TIMEOUT $operation requested=$expected but firmware reported=$actual"
+            )
+        }
+    }
+
+    private companion object {
+        const val TAG = "KeepAwakeTimeout"
+    }
 }

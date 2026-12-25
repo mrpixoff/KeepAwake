@@ -6,8 +6,11 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import io.github.mrpixoff.keepawake.AppContainer
 import io.github.mrpixoff.keepawake.core.Constants
@@ -34,16 +37,16 @@ class KeepAwakeService : Service() {
         super.onCreate()
         controller = AppContainer.controller()
         NotificationHelper.createChannel(this)
-        startForeground(NOTIFICATION_ID, NotificationHelper.buildNotification(this, controller.state.value))
+        startForegroundCompat()
         syncWakeLock()
 
         screenOffReceiver = ScreenOffReceiver().also {
-            registerReceiver(it, IntentFilter(Intent.ACTION_SCREEN_OFF))
+            registerSystemReceiver(it, IntentFilter(Intent.ACTION_SCREEN_OFF))
         }
         batteryReceiver = BatteryReceiver().also {
             val filter = IntentFilter(Intent.ACTION_BATTERY_LOW)
             filter.addAction(Intent.ACTION_BATTERY_CHANGED)
-            registerReceiver(it, filter)
+            registerSystemReceiver(it, filter)
         }
 
         observerScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { scope ->
@@ -82,7 +85,7 @@ class KeepAwakeService : Service() {
         // the authoritative controller state. This is what keeps the screen on
         // on shells (Realme UI / ColorOS) that reset large SCREEN_OFF_TIMEOUT values.
         syncWakeLock()
-        startForeground(NOTIFICATION_ID, NotificationHelper.buildNotification(this, controller.state.value))
+        startForegroundCompat()
         // A failed ACTION_START must not leave an idle foreground service behind.
         if (!controller.state.value.isActive && !hasBeenActive) {
             stopSelf()
@@ -100,10 +103,42 @@ class KeepAwakeService : Service() {
         observerScope?.cancel()
         observerScope = null
         releaseWakeLock()
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         if (::controller.isInitialized) {
             controller.stop(StopReason.ERROR)
         }
         super.onDestroy()
+    }
+
+    private fun startForegroundCompat() {
+        val notification = NotificationHelper.buildNotification(this, controller.state.value)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(
+                NOTIFICATION_ID,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            )
+        } else {
+            startForeground(NOTIFICATION_ID, notification)
+        }
+    }
+
+    /**
+     * Registers a receiver that only listens to protected system broadcasts.
+     *
+     * On API 33+ `RECEIVER_NOT_EXPORTED` still receives system broadcasts while
+     * hiding the receiver from other apps. On API 24-25 ContextCompat emulates
+     * "not exported" by requiring senders to hold an app-private signature
+     * permission, which would silently drop system broadcasts (screen off,
+     * battery), so the legacy flag is used there. API 26-32 ignore the flag.
+     */
+    private fun registerSystemReceiver(receiver: BroadcastReceiver, filter: IntentFilter) {
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        } else {
+            ContextCompat.RECEIVER_EXPORTED
+        }
+        ContextCompat.registerReceiver(this, receiver, filter, flags)
     }
 
     private fun syncWakeLock() {

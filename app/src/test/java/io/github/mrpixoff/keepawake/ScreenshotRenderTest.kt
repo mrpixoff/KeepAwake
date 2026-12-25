@@ -60,7 +60,7 @@ class ScreenshotRenderTest {
             store = store,
             timeoutManager = ScreenTimeoutManager(FakeSystemSettingsGateway(value = 6_000), store),
             timer = FakeTimerScheduler(),
-            clock = FakeClock(nowMs = 1_000L),
+            clock = FakeClock(elapsedRealtimeMs = 1_000L),
             writeSettingsGuard = FakeWriteSettingsGuard(canWrite = true),
             notificationGuard = FakeNotificationGuard(granted = true)
         )

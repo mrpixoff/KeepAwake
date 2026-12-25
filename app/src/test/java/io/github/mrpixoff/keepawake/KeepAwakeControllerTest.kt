@@ -32,7 +32,7 @@ class KeepAwakeControllerTest {
     private val gateway = FakeSystemSettingsGateway(value = 6_000)
     private val store = FakeAppStateStore()
     private val timer = FakeTimerScheduler()
-    private val clock = FakeClock(nowMs = 1_000L)
+    private val clock = FakeClock(elapsedRealtimeMs = 1_000L)
     private val writeGuard = FakeWriteSettingsGuard(canWrite = true)
     private val notificationGuard = FakeNotificationGuard(granted = true)
     private lateinit var controller: KeepAwakeController
@@ -200,12 +200,12 @@ class KeepAwakeControllerTest {
     @Test
     fun remainingMs_tracks_countdown_and_is_null_for_indefinite() {
         controller.start(Preset.MIN_30)
-        assertEquals(1_800_000L, controller.remainingMs(clock.nowMs()))
+        assertEquals(1_800_000L, controller.remainingMs(clock.elapsedRealtimeMs()))
 
         clock.advanceBy(1_000L)
-        assertEquals(1_799_000L, controller.remainingMs(clock.nowMs()))
+        assertEquals(1_799_000L, controller.remainingMs(clock.elapsedRealtimeMs()))
 
         controller.start(Preset.INDEFINITE)
-        assertNull(controller.remainingMs(clock.nowMs()))
+        assertNull(controller.remainingMs(clock.elapsedRealtimeMs()))
     }
 }

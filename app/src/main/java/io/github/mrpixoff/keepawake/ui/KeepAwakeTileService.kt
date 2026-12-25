@@ -61,10 +61,16 @@ open class KeepAwakeTileService : TileService() {
             // Android 12+ may refuse a foreground-service start from the QS
             // shade (e.g. while the screen is locked). Never let that surface
             // as an exception in SystemUI: roll the mode back instead.
-            if (startModeService(preset).isFailure) {
+            val startResult = try {
+                startModeService(preset)
+            } catch (error: Exception) {
+                Log.w(TAG, "Foreground service start failed", error)
+                Result.failure<Unit>(error)
+            }
+            if (startResult.isFailure) {
                 controller.stop(StopReason.ERROR)
             }
-        } catch (error: RuntimeException) {
+        } catch (error: Exception) {
             // Tile clicks run inside SystemUI: swallowing here prevents an app
             // crash from taking down the system's Quick Settings process.
             Log.w(TAG, "Tile click failed", error)
@@ -83,7 +89,7 @@ open class KeepAwakeTileService : TileService() {
         }
         val view = TileStateMapper.map(
             state = controller.state.value,
-            nowMs = AppContainer.nowMs(),
+            nowMs = AppContainer.elapsedRealtimeMs(),
             canWrite = canWrite
         )
         tile.label = getString(view.labelRes)

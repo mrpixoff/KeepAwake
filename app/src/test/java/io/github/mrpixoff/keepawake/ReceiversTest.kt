@@ -44,7 +44,7 @@ class ReceiversTest {
             store = store,
             timeoutManager = ScreenTimeoutManager(gateway, store),
             timer = FakeTimerScheduler(),
-            clock = FakeClock(nowMs = 2_000L),
+            clock = FakeClock(elapsedRealtimeMs = 2_000L),
             writeSettingsGuard = FakeWriteSettingsGuard(canWrite = true),
             notificationGuard = FakeNotificationGuard(granted = true)
         )

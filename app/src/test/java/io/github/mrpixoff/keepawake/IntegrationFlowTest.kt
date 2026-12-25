@@ -41,7 +41,7 @@ class IntegrationFlowTest {
     private val gateway = FakeSystemSettingsGateway(value = 6_000)
     private val store = FakeAppStateStore()
     private val timer = FakeTimerScheduler()
-    private val clock = FakeClock(nowMs = 1_000L)
+    private val clock = FakeClock(elapsedRealtimeMs = 1_000L)
     private val writeGuard = FakeWriteSettingsGuard(canWrite = true)
     private val notificationGuard = FakeNotificationGuard(granted = true)
     private lateinit var controller: KeepAwakeController
