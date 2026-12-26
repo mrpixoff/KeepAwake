@@ -18,6 +18,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -107,8 +108,10 @@ class KeepAwakeTileServiceTest {
         service.onClick()
 
         assertFalse(store.state.isActive)
-        val started = Shadows.shadowOf(context).nextStartedService
-        assertEquals(Constants.ACTION_STOP, started.action)
+        val stopped = Shadows.shadowOf(context).nextStoppedService
+        assertNotNull("Stopping the mode must call stopService", stopped)
+        assertEquals(KeepAwakeService::class.java.name, stopped.component?.className)
+        assertNull("Stopping must not start a foreground service", Shadows.shadowOf(context).nextStartedService)
     }
 
     @Test
@@ -130,7 +133,7 @@ class KeepAwakeTileServiceTest {
 
         service.onStartListening()
 
-        assertEquals(Tile.STATE_UNAVAILABLE, service.qsTile.state)
+        assertEquals(Tile.STATE_INACTIVE, service.qsTile.state)
         assertEquals(context.getString(R.string.tile_label_error), service.qsTile.label.toString())
     }
 }

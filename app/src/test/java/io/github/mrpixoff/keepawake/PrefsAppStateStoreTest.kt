@@ -34,7 +34,7 @@ class PrefsAppStateStoreTest {
             originalTimeoutMs = 6_000
         )
 
-        store.save(state)
+        assertTrue(store.save(state))
 
         assertEquals(state, store.load())
         assertEquals(1_801_000L, store.load().deadlineMs)
@@ -42,9 +42,9 @@ class PrefsAppStateStoreTest {
 
     @Test
     fun clear_removes_saved_state() {
-        store.save(KeepAwakeState.active(Preset.HOUR_1, 1_000L, 6_000))
+        assertTrue(store.save(KeepAwakeState.active(Preset.HOUR_1, 1_000L, 6_000)))
 
-        store.clear()
+        assertTrue(store.clear())
 
         assertEquals(KeepAwakeState.inactive(), store.load())
     }

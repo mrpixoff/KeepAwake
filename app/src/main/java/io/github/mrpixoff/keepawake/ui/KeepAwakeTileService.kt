@@ -7,7 +7,6 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.util.Log
 import androidx.annotation.RequiresApi
@@ -16,7 +15,6 @@ import io.github.mrpixoff.keepawake.core.Constants
 import io.github.mrpixoff.keepawake.core.Preset
 import io.github.mrpixoff.keepawake.core.StopReason
 import io.github.mrpixoff.keepawake.domain.TileStateMapper
-import io.github.mrpixoff.keepawake.domain.TileUiState
 import io.github.mrpixoff.keepawake.service.KeepAwakeService
 import io.github.mrpixoff.keepawake.util.Permissions
 
@@ -101,11 +99,7 @@ open class KeepAwakeTileService : TileService() {
             }
         }
         tile.icon = Icon.createWithResource(this, view.iconRes)
-        tile.state = when (view.uiState) {
-            TileUiState.ACTIVE -> Tile.STATE_ACTIVE
-            TileUiState.INACTIVE -> Tile.STATE_INACTIVE
-            TileUiState.ERROR -> Tile.STATE_UNAVAILABLE
-        }
+        tile.state = TileStateMapper.tileState(view.uiState)
         tile.updateTile()
     }
 

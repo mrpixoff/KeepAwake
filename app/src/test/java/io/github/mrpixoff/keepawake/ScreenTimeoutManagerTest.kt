@@ -69,6 +69,18 @@ class ScreenTimeoutManagerTest {
     }
 
     @Test
+    fun restoreOriginal_returns_false_when_firmware_clamps_the_original_value() {
+        gateway.maxAllowedValue = 30_000
+        store.state = KeepAwakeState.active(Preset.MIN_15, startedAtMs = 1_000L, originalTimeoutMs = 120_000)
+
+        assertFalse(manager.restoreOriginal())
+
+        assertTrue(store.state.isActive)
+        assertEquals(120_000, store.state.originalTimeoutMs)
+        assertEquals(listOf(120_000), gateway.setCalls)
+    }
+
+    @Test
     fun currentTimeoutMs_delegates_to_gateway() {
         assertEquals(6_000, manager.currentTimeoutMs())
     }

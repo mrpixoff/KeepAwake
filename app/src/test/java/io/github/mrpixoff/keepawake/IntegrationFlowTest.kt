@@ -131,7 +131,7 @@ class IntegrationFlowTest {
     }
 
     @Test
-    fun revoked_write_settings_stops_mode_and_marks_tile_unavailable() {
+    fun revoked_write_settings_stops_mode_and_keeps_tile_clickable() {
         assertTrue(controller.start(Preset.MIN_15).isSuccess)
         AppContainer.setWriteSettingsAllowedForTests(false)
         val tile = Robolectric.buildService(KeepAwakeTileService::class.java).create().get()
@@ -140,7 +140,7 @@ class IntegrationFlowTest {
 
         assertFalse(store.state.isActive)
         assertEquals(listOf(Constants.INDEFINITE_TIMEOUT_MS.toInt(), 6_000), gateway.setCalls)
-        assertEquals(Tile.STATE_UNAVAILABLE, tile.qsTile.state)
+        assertEquals(Tile.STATE_INACTIVE, tile.qsTile.state)
     }
 
     @Test

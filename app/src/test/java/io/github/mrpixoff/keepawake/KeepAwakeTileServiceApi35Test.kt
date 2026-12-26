@@ -14,12 +14,14 @@ import io.github.mrpixoff.keepawake.fakes.FakeNotificationGuard
 import io.github.mrpixoff.keepawake.fakes.FakeSystemSettingsGateway
 import io.github.mrpixoff.keepawake.fakes.FakeTimerScheduler
 import io.github.mrpixoff.keepawake.fakes.FakeWriteSettingsGuard
+import io.github.mrpixoff.keepawake.service.KeepAwakeService
 import io.github.mrpixoff.keepawake.ui.KeepAwakeTileService
 import io.github.mrpixoff.keepawake.ui.MainActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -135,8 +137,10 @@ class KeepAwakeTileServiceApi35Test {
         tileService.onClick()
 
         assertFalse(store.state.isActive)
-        val started = Shadows.shadowOf(context).nextStartedService
-        assertEquals(Constants.ACTION_STOP, started.action)
+        val stopped = Shadows.shadowOf(context).nextStoppedService
+        assertNotNull("Stopping the mode must call stopService", stopped)
+        assertEquals(KeepAwakeService::class.java.name, stopped.component?.className)
+        assertNull("Stopping must not start a foreground service", Shadows.shadowOf(context).nextStartedService)
         assertEquals(Tile.STATE_INACTIVE, tileService.qsTile.state)
     }
 
@@ -161,7 +165,7 @@ class KeepAwakeTileServiceApi35Test {
 
         tileService.onStartListening()
 
-        assertEquals(Tile.STATE_UNAVAILABLE, tileService.qsTile.state)
+        assertEquals(Tile.STATE_INACTIVE, tileService.qsTile.state)
         assertEquals(context.getString(R.string.tile_label_error), tileService.qsTile.label.toString())
     }
 

@@ -5,14 +5,20 @@ import io.github.mrpixoff.keepawake.data.AppStateStore
 
 class FakeAppStateStore : AppStateStore {
     var state: KeepAwakeState = KeepAwakeState.inactive()
+    var saveResult: Boolean = true
+    var clearResult: Boolean = true
 
     override fun load(): KeepAwakeState = state
 
-    override fun save(state: KeepAwakeState) {
+    override fun save(state: KeepAwakeState): Boolean {
+        if (!saveResult) return false
         this.state = state
+        return true
     }
 
-    override fun clear() {
+    override fun clear(): Boolean {
+        if (!clearResult) return false
         state = KeepAwakeState.inactive()
+        return true
     }
 }

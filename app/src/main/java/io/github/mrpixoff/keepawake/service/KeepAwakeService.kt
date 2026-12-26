@@ -10,6 +10,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import io.github.mrpixoff.keepawake.AppContainer
@@ -155,14 +156,24 @@ class KeepAwakeService : Service() {
     @Suppress("DEPRECATION")
     @SuppressLint("WakelockTimeout")
     private fun acquireWakeLock() {
-        if (wakeLock != null) return
+        if (wakeLock?.isHeld == true) return
+        wakeLock = null
         val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return
-        val lock = powerManager.newWakeLock(
-            PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
-            Constants.WAKE_LOCK_TAG
-        )
-        lock.setReferenceCounted(false)
-        runCatching { lock.acquire() }
+        val lock = runCatching {
+            powerManager.newWakeLock(
+                PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                Constants.WAKE_LOCK_TAG
+            ).apply { setReferenceCounted(false) }
+        }.getOrNull() ?: run {
+            Log.w(TAG, "Failed to create screen wake lock")
+            return
+        }
+        val acquired = runCatching { lock.acquire() }.isSuccess && lock.isHeld
+        if (!acquired) {
+            runCatching { if (lock.isHeld) lock.release() }
+            Log.w(TAG, "Failed to acquire screen wake lock")
+            return
+        }
         wakeLock = lock
     }
 
@@ -192,8 +203,9 @@ class KeepAwakeService : Service() {
         }
 
         fun stop(context: Context): Result<Unit> = runCatching {
-            val intent = Intent(context, KeepAwakeService::class.java).setAction(Constants.ACTION_STOP)
-            ContextCompat.startForegroundService(context, intent)
-        }
+            context.stopService(Intent(context, KeepAwakeService::class.java))
+        }.map { Unit }
+
+        private const val TAG = "KeepAwakeService"
     }
 }

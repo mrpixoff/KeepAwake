@@ -39,7 +39,8 @@ class KeepAwakeController(
             return Result.failure(SecurityException("WRITE_SETTINGS is not granted"))
         }
         if (store.load().isActive) {
-            stop(StopReason.USER)
+            val stopResult = stop(StopReason.USER)
+            if (stopResult.isFailure) return stopResult
         }
         val original = timeoutManager.captureOriginalIfNeeded()
             ?: return Result.failure(IllegalStateException("No system timeout to restore"))
@@ -49,7 +50,11 @@ class KeepAwakeController(
             startedAtMs = clock.elapsedRealtimeMs(),
             originalTimeoutMs = original
         )
-        store.save(newState)
+        if (!store.save(newState)) {
+            store.clear()
+            mutableState.value = store.load()
+            return Result.failure(IllegalStateException("Failed to persist state"))
+        }
         if (!timeoutManager.applyActiveTimeout()) {
             store.clear()
             mutableState.value = store.load()
@@ -64,12 +69,13 @@ class KeepAwakeController(
     fun stop(reason: StopReason): Result<Unit> = synchronized(transitionLock) {
         if (!store.load().isActive) return Result.success(Unit)
 
-        timer.cancel()
         if (!timeoutManager.restoreOriginal()) {
-            // Keep the saved original: losing it would make every later restore impossible.
+            // Keep the saved original and the active state: losing them would make
+            // every later restore impossible.
             mutableState.value = store.load()
             return Result.failure(IllegalStateException("Failed to restore SCREEN_OFF_TIMEOUT"))
         }
+        timer.cancel()
         store.clear()
         mutableState.value = store.load()
         return Result.success(Unit)
@@ -97,8 +103,8 @@ class KeepAwakeController(
     fun restoreOnProcessStart() {
         synchronized(transitionLock) {
             if (!store.load().isActive) return
-            timer.cancel()
             if (!timeoutManager.restoreOriginal()) return
+            timer.cancel()
             store.clear()
             mutableState.value = store.load()
         }
@@ -112,7 +118,8 @@ class KeepAwakeController(
     fun canShowNotification(): Boolean = notificationGuard.isGranted(context)
 
     private fun scheduleTimer(state: KeepAwakeState) {
-        val deadline = state.deadlineMs ?: return
-        timer.start(deadline - state.startedAtMs!!, onTick = {}, onFinish = { onTimerFinished() })
+        if (state.deadlineMs == null) return
+        val remaining = remainingMs() ?: return
+        timer.start(remaining, onTick = {}, onFinish = { onTimerFinished() })
     }
 }

@@ -4,6 +4,6 @@ import io.github.mrpixoff.keepawake.core.KeepAwakeState
 
 interface AppStateStore {
     fun load(): KeepAwakeState
-    fun save(state: KeepAwakeState)
-    fun clear()
+    fun save(state: KeepAwakeState): Boolean
+    fun clear(): Boolean
 }

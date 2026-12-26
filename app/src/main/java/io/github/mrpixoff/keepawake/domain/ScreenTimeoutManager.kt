@@ -25,6 +25,8 @@ class ScreenTimeoutManager(
         if (value <= 0L || value > Int.MAX_VALUE) return false
         val requested = value.toInt()
         if (!gateway.setTimeoutMs(requested)) return false
+        // Some firmware clamps huge values; the WakeLock safety net covers that,
+        // so only log the mismatch instead of failing the start.
         verifyApplied(requested, "active")
         return true
     }
@@ -32,25 +34,28 @@ class ScreenTimeoutManager(
     fun restoreOriginal(): Boolean {
         val original = store.load().originalTimeoutMs ?: return true
         if (!gateway.setTimeoutMs(original)) return false
-        verifyApplied(original, "restore")
-        return true
+        // Restoring the user's original timeout must be strict: keep the saved
+        // copy if the firmware did not actually accept it, so a retry is possible.
+        return verifyApplied(original, "restore")
     }
 
     fun currentTimeoutMs(): Int = gateway.getTimeoutMs()
 
     /**
-     * Some OEM firmwares clamp unusually large timeout values. We cannot always
-     * fix that (the WakeLock safety net covers it), but we log the mismatch so
-     * field reports are diagnosable.
+     * Reads the timeout back after writing. Some OEM firmwares clamp unusually
+     * large values; callers decide whether a mismatch is fatal, but every
+     * mismatch is logged so field reports are diagnosable.
      */
-    private fun verifyApplied(expected: Int, operation: String) {
-        val actual = runCatching { gateway.getTimeoutMs() }.getOrNull() ?: return
+    private fun verifyApplied(expected: Int, operation: String): Boolean {
+        val actual = runCatching { gateway.getTimeoutMs() }.getOrNull()
         if (actual != expected) {
             Log.w(
                 TAG,
-                "SCREEN_OFF_TIMEOUT $operation requested=$expected but firmware reported=$actual"
+                "SCREEN_OFF_TIMEOUT $operation requested=$expected but firmware reported=${actual ?: "unavailable"}"
             )
+            return false
         }
+        return true
     }
 
     private companion object {

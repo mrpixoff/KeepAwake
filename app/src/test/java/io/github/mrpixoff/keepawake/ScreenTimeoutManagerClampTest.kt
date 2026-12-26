@@ -6,7 +6,9 @@ import io.github.mrpixoff.keepawake.domain.ScreenTimeoutManager
 import io.github.mrpixoff.keepawake.fakes.FakeAppStateStore
 import io.github.mrpixoff.keepawake.fakes.FakeSystemSettingsGateway
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,11 +62,16 @@ class ScreenTimeoutManagerClampTest {
         }
         val manager = ScreenTimeoutManager(gateway, store)
 
-        assertTrue(manager.restoreOriginal())
+        assertFalse(
+            "A clamped restore must fail so the saved original is kept for a retry",
+            manager.restoreOriginal()
+        )
 
         val logged = ShadowLog.getLogsForTag("KeepAwakeTimeout").any {
             it.msg.contains("restore") && it.msg.contains("requested=120000") && it.msg.contains("reported=30000")
         }
         assertTrue("A clamped restore must be logged, got: ${ShadowLog.getLogsForTag("KeepAwakeTimeout")}", logged)
+        assertTrue(store.state.isActive)
+        assertEquals(120_000, store.state.originalTimeoutMs)
     }
 }

@@ -31,11 +31,11 @@ class PrefsAppStateStore(context: Context) : AppStateStore {
         )
     }
 
-    override fun save(state: KeepAwakeState) {
+    override fun save(state: KeepAwakeState): Boolean {
         // commit() (not apply()) is intentional: losing the original timeout
         // while the system timeout is pinned to Int.MAX_VALUE would make the
         // user's real timeout unrecoverable after process death.
-        prefs.edit()
+        return prefs.edit()
             .putBoolean(Constants.PREF_IS_ACTIVE, state.isActive)
             .putString(Constants.PREF_PRESET, state.preset.name)
             .putLong(Constants.PREF_STARTED_AT_MS, state.startedAtMs ?: -1L)
@@ -44,9 +44,7 @@ class PrefsAppStateStore(context: Context) : AppStateStore {
             .commit()
     }
 
-    override fun clear() {
-        prefs.edit().clear().commit()
-    }
+    override fun clear(): Boolean = prefs.edit().clear().commit()
 
     private fun loadPreset(): Preset {
         return when (val raw = prefs.all[Constants.PREF_PRESET]) {

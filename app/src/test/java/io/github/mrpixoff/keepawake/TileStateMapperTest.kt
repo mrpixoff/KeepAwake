@@ -1,5 +1,6 @@
 package io.github.mrpixoff.keepawake
 
+import android.service.quicksettings.Tile
 import io.github.mrpixoff.keepawake.R
 import io.github.mrpixoff.keepawake.core.KeepAwakeState
 import io.github.mrpixoff.keepawake.core.Preset
@@ -81,5 +82,16 @@ class TileStateMapperTest {
         assertEquals(R.string.tile_subtitle_permission, view.subtitleRes)
         assertEquals(R.drawable.ic_tile_error, view.iconRes)
         assertEquals(TileUiState.ERROR, view.uiState)
+        assertEquals(
+            "ERROR must remain clickable so a tap can open WRITE_SETTINGS",
+            Tile.STATE_INACTIVE,
+            TileStateMapper.tileState(view.uiState)
+        )
+    }
+
+    @Test
+    fun active_and_inactive_states_map_to_platform_tile_states() {
+        assertEquals(Tile.STATE_ACTIVE, TileStateMapper.tileState(TileUiState.ACTIVE))
+        assertEquals(Tile.STATE_INACTIVE, TileStateMapper.tileState(TileUiState.INACTIVE))
     }
 }

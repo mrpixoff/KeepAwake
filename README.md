@@ -6,7 +6,7 @@
 
   <p>
     <img src="https://img.shields.io/badge/version-v1.0.0-blue?style=flat-square" alt="Version v1.0.0">
-    <img src="https://img.shields.io/badge/platform-Android%208.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+">
+    <img src="https://img.shields.io/badge/platform-Android%207.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 7.0+">
     <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License MIT">
   </p>
 
@@ -18,15 +18,15 @@
   </table>
 </div>
 
-> **v1.0.0.** 144 юнит-теста; на разных OEM-прошивках поведение может отличаться.<br>
-> **v1.0.0.** 144 unit tests; behavior may vary across OEM firmware.
+> **v1.0.0.** 152 юнит-теста; на разных OEM-прошивках поведение может отличаться.<br>
+> **v1.0.0.** 152 unit tests; behavior may vary across OEM firmware.
 
 ---
 
 ## Возможности
 
 - **Экран не гаснет.** Приложение выставляет `SCREEN_OFF_TIMEOUT` в `Int.MAX_VALUE` и дополнительно держит `PowerManager.WakeLock`. Это страховка для агрессивных прошивок — Realme UI, ColorOS, One UI, HyperOS/MIUI — которые зажимают или сбрасывают большой системный таймаут.
-- **Таймер и восстановление после выгрузки.** Режим работает бесконечно или выключается через 15 / 30 / 60 минут. Остаток считается по `SystemClock.elapsedRealtime()`, поэтому перевод часов и смена часового пояса его не сдвигают. На дедлайн ставится резервный `AlarmManager` → `TimerExpiredReceiver`: даже если система выгрузит процесс, исходный `SCREEN_OFF_TIMEOUT` вернётся.
+- **Таймер и восстановление после выгрузки.** Режим работает бесконечно или выключается через 15 / 30 / 60 минут. Остаток считается по `SystemClock.elapsedRealtime()`, поэтому перевод часов и смена часового пояса его не сдвигают. На дедлайн ставится резервный `AlarmManager` → `TimerExpiredReceiver`: даже если система выгрузит процесс, исходный `SCREEN_OFF_TIMEOUT` вернётся. Без разрешения `SCHEDULE_EXACT_ALARM` на Android 12+ будильник работает как неточный (inexact, best-effort), поэтому срабатывание возможно с небольшой задержкой.
 - **Плитка в Quick Settings.** Включение и выключение из шторки. Поддерживаются Android 14–16 и актуальный `PendingIntent` API.
 - **Material 3.** Светлая и тёмная темы, Dynamic Colors на Android 12+.
 - **Без сети.** Нет интернета, аналитики и рекламы.
@@ -34,7 +34,7 @@
 ## Features
 
 - **Keeps the screen on.** Sets `SCREEN_OFF_TIMEOUT` to `Int.MAX_VALUE` and also holds a `PowerManager.WakeLock`. The wake lock is a safety net for aggressive skins such as Realme UI, ColorOS, One UI, and HyperOS/MIUI, which may clamp or reset large system timeouts.
-- **Timer and process-death recovery.** Runs indefinitely or turns off after 15 / 30 / 60 minutes. Remaining time uses `SystemClock.elapsedRealtime()`, so clock or time-zone changes do not move the deadline. A backup `AlarmManager` alarm targets `TimerExpiredReceiver`; if Android kills the process, the original `SCREEN_OFF_TIMEOUT` is still restored.
+- **Timer and process-death recovery.** Runs indefinitely or turns off after 15 / 30 / 60 minutes. Remaining time uses `SystemClock.elapsedRealtime()`, so clock or time-zone changes do not move the deadline. A backup `AlarmManager` alarm targets `TimerExpiredReceiver`; if Android kills the process, the original `SCREEN_OFF_TIMEOUT` is still restored. Without `SCHEDULE_EXACT_ALARM` on Android 12+, the alarm is inexact (best-effort) and may fire slightly late.
 - **Quick Settings tile.** Toggle the mode from the shade. Supports Android 14–16 with the current `PendingIntent` API.
 - **Material 3.** Light and dark themes, Dynamic Colors on Android 12+.
 - **No network.** No internet access, analytics, or ads.
@@ -65,7 +65,7 @@ The app also uses `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, and foreground-service 
 
 1. Скачайте `KeepAwake-v1.0.0.apk` в разделе [Releases](../../releases).
 2. Разрешите установку из неизвестного источника, если Android попросит.
-3. Установите APK. Нужен Android 8.0 / API 24 или новее.
+3. Установите APK. Нужен Android 7.0 / API 24 или новее.
 4. Запустите KeepAwake и выдайте разрешение **«Изменение системных настроек»** (`WRITE_SETTINGS`).
 5. На Android 13+ разрешите уведомления.
 6. При желании добавьте плитку **KeepAwake** в быстрые настройки.
@@ -76,7 +76,7 @@ The app also uses `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, and foreground-service 
 
 1. Download `KeepAwake-v1.0.0.apk` from [Releases](../../releases).
 2. Allow installation from unknown sources if Android prompts.
-3. Install the APK. Android 8.0 / API 24 or newer is required.
+3. Install the APK. Android 7.0 / API 24 or newer is required.
 4. Launch KeepAwake and grant **Modify system settings** (`WRITE_SETTINGS`).
 5. On Android 13+, allow notifications.
 6. Optionally add the **KeepAwake** tile to Quick Settings.

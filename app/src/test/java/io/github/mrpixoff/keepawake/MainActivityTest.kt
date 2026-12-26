@@ -95,7 +95,10 @@ class MainActivityTest {
         activity.findViewById<Button>(R.id.toggleButton).performClick()
 
         assertFalse(store.state.isActive)
-        assertEquals(Constants.ACTION_STOP, Shadows.shadowOf(context).nextStartedService.action)
+        val stopped = Shadows.shadowOf(context).nextStoppedService
+        assertNotNull("Stopping the mode must call stopService", stopped)
+        assertEquals(KeepAwakeService::class.java.name, stopped.component?.className)
+        assertNull("Stopping must not start a foreground service", Shadows.shadowOf(context).nextStartedService)
     }
 
     @Test

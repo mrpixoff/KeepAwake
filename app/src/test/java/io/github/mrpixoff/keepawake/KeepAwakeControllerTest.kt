@@ -90,6 +90,40 @@ class KeepAwakeControllerTest {
     }
 
     @Test
+    fun start_does_not_touch_system_timeout_when_state_persist_fails() {
+        store.saveResult = false
+
+        assertTrue(controller.start(Preset.MIN_15).isFailure)
+        assertTrue(gateway.setCalls.isEmpty())
+        assertFalse(store.state.isActive)
+        assertFalse(controller.state.value.isActive)
+    }
+
+    @Test
+    fun start_aborts_and_keeps_previous_mode_when_stopping_it_fails() {
+        assertTrue(controller.start(Preset.MIN_15).isSuccess)
+        gateway.failNextSet = true
+
+        assertTrue(controller.start(Preset.MIN_30).isFailure)
+
+        assertTrue(store.state.isActive)
+        assertEquals(Preset.MIN_15, store.state.preset)
+        assertEquals(6_000, store.state.originalTimeoutMs)
+        assertEquals(Preset.MIN_15, controller.state.value.preset)
+        assertEquals(listOf(Constants.INDEFINITE_TIMEOUT_MS.toInt()), gateway.setCalls)
+        assertTrue("Timer must survive a failed stop", timer.isRunning)
+    }
+
+    @Test
+    fun start_schedules_timer_from_remaining_time_after_system_writes() {
+        gateway.onSet = { clock.advanceBy(2_500L) }
+
+        assertTrue(controller.start(Preset.MIN_15).isSuccess)
+
+        assertEquals(900_000L - 2_500L, timer.startedDurationMs)
+    }
+
+    @Test
     fun start_again_restores_previous_timeout_before_applying_new_one() {
         controller.start(Preset.MIN_15)
 
@@ -167,8 +201,10 @@ class KeepAwakeControllerTest {
         assertTrue(controller.stop(StopReason.USER).isFailure)
         assertTrue(store.state.isActive)
         assertEquals(6_000, store.state.originalTimeoutMs)
+        assertTrue("Timer must keep running until the original timeout is restored", timer.isRunning)
 
         assertTrue(controller.stop(StopReason.USER).isSuccess)
+        assertFalse(timer.isRunning)
         assertEquals(listOf(Constants.INDEFINITE_TIMEOUT_MS.toInt(), 6_000), gateway.setCalls)
     }
 
@@ -187,6 +223,24 @@ class KeepAwakeControllerTest {
 
         assertFalse(store.state.isActive)
         assertEquals(listOf(6_000), gateway.setCalls)
+    }
+
+    @Test
+    fun restoreOnProcessStart_keeps_timer_running_and_state_when_restore_fails() {
+        assertTrue(controller.start(Preset.MIN_15).isSuccess)
+        gateway.failNextSet = true
+
+        controller.restoreOnProcessStart()
+
+        assertTrue(store.state.isActive)
+        assertEquals(6_000, store.state.originalTimeoutMs)
+        assertTrue(controller.state.value.isActive)
+        assertTrue(timer.isRunning)
+
+        controller.restoreOnProcessStart()
+
+        assertFalse(store.state.isActive)
+        assertFalse(timer.isRunning)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package io.github.mrpixoff.keepawake.domain
 
+import android.service.quicksettings.Tile
 import io.github.mrpixoff.keepawake.R
 import io.github.mrpixoff.keepawake.core.KeepAwakeState
 import java.util.Locale
@@ -41,6 +42,16 @@ object TileStateMapper {
             iconRes = R.drawable.ic_tile_active,
             uiState = TileUiState.ACTIVE
         )
+    }
+
+    /**
+     * Maps to the platform tile state. ERROR (missing WRITE_SETTINGS) must stay
+     * INACTIVE: STATE_UNAVAILABLE is not clickable, and a tap on ERROR has to
+     * open the settings screen so the user can grant the permission.
+     */
+    fun tileState(uiState: TileUiState): Int = when (uiState) {
+        TileUiState.ACTIVE -> Tile.STATE_ACTIVE
+        TileUiState.INACTIVE, TileUiState.ERROR -> Tile.STATE_INACTIVE
     }
 
     private fun formatRemaining(remainingMs: Long): String {

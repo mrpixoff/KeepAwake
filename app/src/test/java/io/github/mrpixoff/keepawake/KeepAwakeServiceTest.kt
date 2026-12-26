@@ -17,6 +17,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -178,6 +179,17 @@ class KeepAwakeServiceTest {
         service.onDestroy()
 
         assertFalse(lock.isHeld)
+    }
+
+    @Test
+    fun stop_helper_stops_the_service_without_starting_a_new_one() {
+        assertTrue(KeepAwakeService.stop(context).isSuccess)
+
+        val appShadow = Shadows.shadowOf(context as android.app.Application)
+        val stopped = appShadow.nextStoppedService
+        assertNotNull("stop() must call stopService", stopped)
+        assertEquals(KeepAwakeService::class.java.name, stopped.component?.className)
+        assertNull("stop() must not start a foreground service", appShadow.nextStartedService)
     }
 
     @Test
