@@ -14,7 +14,6 @@ import io.github.mrpixoff.keepawake.fakes.FakeNotificationGuard
 import io.github.mrpixoff.keepawake.fakes.FakeSystemSettingsGateway
 import io.github.mrpixoff.keepawake.fakes.FakeTimerScheduler
 import io.github.mrpixoff.keepawake.fakes.FakeWriteSettingsGuard
-import io.github.mrpixoff.keepawake.service.KeepAwakeService
 import io.github.mrpixoff.keepawake.ui.KeepAwakeTileService
 import io.github.mrpixoff.keepawake.ui.MainActivity
 import org.junit.After

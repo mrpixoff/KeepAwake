@@ -1,24 +1,16 @@
 package io.github.mrpixoff.keepawake.ui
 
-import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.res.ColorStateList
-import android.graphics.Color
-import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
 import android.widget.Toast
-import androidx.annotation.AttrRes
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.appcompat.R as AppCompatR
 import com.google.android.material.R as MaterialR
-import com.google.android.material.color.MaterialColors
 import io.github.mrpixoff.keepawake.AppContainer
 import io.github.mrpixoff.keepawake.R
 import io.github.mrpixoff.keepawake.core.KeepAwakeState
@@ -46,17 +38,14 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        bindPresetButtons()
         applySelectedPreset(AppContainer.selectedPreset(), persist = false)
-        binding.presetGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (syncingPresets || !isChecked) return@addOnButtonCheckedListener
-            applySelectedPreset(presetFor(checkedId), persist = true)
-        }
 
         binding.toggleButton.setOnClickListener { toggle() }
         binding.buttonWriteSettings.setOnClickListener {
             startActivity(Permissions.writeSettingsIntent(this))
         }
-        binding.buttonNotifications.setOnClickListener { requestNotificationsPermission() }
+        binding.buttonNotifications.setOnClickListener { requestNotificationsAccess(REQUEST_NOTIFICATIONS) }
         binding.helpButton.setOnClickListener {
             startActivity(
                 Intent(this, OnboardingActivity::class.java)
@@ -179,11 +168,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun updatePermissionUi() {
         val writeGranted = AppContainer.canWriteSettings()
-        renderPermissionIcon(binding.writeSettingsCheck, writeGranted)
+        binding.writeSettingsCheck.renderPermissionIcon(writeGranted)
         binding.buttonWriteSettings.visibility = if (writeGranted) View.GONE else View.VISIBLE
 
         val notificationsGranted = Permissions.hasNotificationPermission(this)
-        renderPermissionIcon(binding.notificationsCheck, notificationsGranted)
+        binding.notificationsCheck.renderPermissionIcon(notificationsGranted)
         binding.buttonNotifications.visibility = if (notificationsGranted) View.GONE else View.VISIBLE
 
         binding.permissionsCard.visibility = if (writeGranted && notificationsGranted) {
@@ -193,46 +182,37 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun renderPermissionIcon(icon: ImageView, granted: Boolean) {
-        icon.setImageResource(if (granted) R.drawable.ic_check else R.drawable.ic_circle_outline)
-        icon.imageTintList = ColorStateList.valueOf(
-            themeColor(if (granted) AppCompatR.attr.colorPrimary else MaterialR.attr.colorOnSurfaceVariant)
-        )
-    }
-
-    private fun requestNotificationsPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
-        } else {
-            startActivity(Permissions.appDetailsIntent(this))
+    private fun bindPresetButtons() {
+        presetEntries().forEach { (preset, button) ->
+            button.setOnClickListener {
+                if (syncingPresets) return@setOnClickListener
+                applySelectedPreset(preset, persist = true)
+            }
         }
     }
+
+    private fun presetEntries() = listOf(
+        Preset.INDEFINITE to binding.radioIndefinite,
+        Preset.MIN_15 to binding.radio15,
+        Preset.MIN_30 to binding.radio30,
+        Preset.HOUR_1 to binding.radio60
+    )
 
     private fun applySelectedPreset(preset: Preset, persist: Boolean) {
         syncingPresets = true
-        val targetId = when (preset) {
-            Preset.INDEFINITE -> R.id.radioIndefinite
-            Preset.MIN_15 -> R.id.radio15
-            Preset.MIN_30 -> R.id.radio30
-            Preset.HOUR_1 -> R.id.radio60
+        val selectedBackground = ColorStateList.valueOf(themeColor(MaterialR.attr.colorPrimaryContainer))
+        val unselectedBackground = ColorStateList.valueOf(themeColor(MaterialR.attr.colorSurfaceContainer))
+        val selectedForeground = ColorStateList.valueOf(themeColor(MaterialR.attr.colorOnPrimaryContainer))
+        val unselectedForeground = ColorStateList.valueOf(themeColor(MaterialR.attr.colorOnSurface))
+        presetEntries().forEach { (candidate, button) ->
+            val selected = candidate == preset
+            button.isChecked = selected
+            button.backgroundTintList = if (selected) selectedBackground else unselectedBackground
+            button.setTextColor(if (selected) selectedForeground else unselectedForeground)
         }
-        binding.presetGroup.check(targetId)
         syncingPresets = false
         if (persist) AppContainer.setSelectedPreset(preset)
     }
-
-    private fun presetFor(checkedId: Int): Preset = when (checkedId) {
-        R.id.radio15 -> Preset.MIN_15
-        R.id.radio30 -> Preset.MIN_30
-        R.id.radio60 -> Preset.HOUR_1
-        else -> Preset.INDEFINITE
-    }
-
-    private fun themeColor(@AttrRes attr: Int): Int =
-        MaterialColors.getColor(this, attr, Color.BLACK)
 
     private fun isLauncherIntent(intent: Intent?): Boolean =
         intent?.action == Intent.ACTION_MAIN && intent.categories?.contains(Intent.CATEGORY_LAUNCHER) == true

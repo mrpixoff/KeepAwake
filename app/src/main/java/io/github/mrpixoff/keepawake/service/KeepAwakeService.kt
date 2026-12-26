@@ -16,6 +16,7 @@ import io.github.mrpixoff.keepawake.AppContainer
 import io.github.mrpixoff.keepawake.core.Constants
 import io.github.mrpixoff.keepawake.core.Preset
 import io.github.mrpixoff.keepawake.core.StopReason
+import io.github.mrpixoff.keepawake.domain.KeepAwakeController
 import io.github.mrpixoff.keepawake.receiver.BatteryReceiver
 import io.github.mrpixoff.keepawake.receiver.ScreenOffReceiver
 import kotlinx.coroutines.CoroutineScope
@@ -26,7 +27,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 class KeepAwakeService : Service() {
-    private lateinit var controller: io.github.mrpixoff.keepawake.domain.KeepAwakeController
+    private lateinit var controller: KeepAwakeController
     private var screenOffReceiver: BroadcastReceiver? = null
     private var batteryReceiver: BroadcastReceiver? = null
     private var observerScope: CoroutineScope? = null

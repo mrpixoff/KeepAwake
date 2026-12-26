@@ -42,12 +42,12 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="20dp"
-            android:paddingTop="8dp"
+            android:paddingTop="16dp"
             android:paddingEnd="20dp"
-            android:paddingBottom="32dp">
+            android:paddingBottom="40dp">
 
             <!-- Expressive hero: one status heading, the live timer or a short hint,
-                 an even segmented preset row and a large pill action. -->
+                 a readable 2×2 preset grid and a large pill action. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/statusCard"
                 style="@style/Widget.Material3.CardView.Filled"
@@ -56,7 +56,7 @@
                 app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
                 app:cardCornerRadius="32dp"
                 app:cardElevation="0dp"
-                app:contentPadding="24dp"
+                app:contentPadding="28dp"
                 app:strokeWidth="0dp">
 
                 <LinearLayout
@@ -104,111 +104,121 @@
                     <com.google.android.material.divider.MaterialDivider
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp" />
+                        android:layout_marginTop="24dp" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
+                        android:layout_marginTop="20dp"
                         android:text="@string/preset_section"
                         android:textAppearance="?attr/textAppearanceLabelLarge"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
-                    <com.google.android.material.button.MaterialButtonToggleGroup
-                        android:id="@+id/presetGroup"
+                    <LinearLayout
+                        android:id="@+id/presetGrid"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        app:selectionRequired="true"
-                        app:singleSelection="true">
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/radioIndefinite"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="48dp"
-                            android:layout_weight="1"
-                            android:contentDescription="@string/preset_indefinite"
-                            android:insetBottom="0dp"
-                            android:insetLeft="0dp"
-                            android:insetRight="0dp"
-                            android:insetTop="0dp"
-                            android:minWidth="0dp"
-                            android:minHeight="48dp"
-                            android:paddingLeft="4dp"
-                            android:paddingRight="4dp"
-                            android:text="@string/preset_short_indefinite"
-                            android:textAllCaps="false" />
+                        <LinearLayout
+                            android:id="@+id/presetRowTop"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:baselineAligned="false"
+                            android:orientation="horizontal">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/radio15"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="48dp"
-                            android:layout_weight="1"
-                            android:contentDescription="@string/preset_15"
-                            android:insetBottom="0dp"
-                            android:insetLeft="0dp"
-                            android:insetRight="0dp"
-                            android:insetTop="0dp"
-                            android:minWidth="0dp"
-                            android:minHeight="48dp"
-                            android:paddingLeft="4dp"
-                            android:paddingRight="4dp"
-                            android:text="@string/preset_short_15"
-                            android:textAllCaps="false" />
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/radioIndefinite"
+                                style="@style/Widget.KeepAwake.Button.Preset"
+                                android:layout_width="0dp"
+                                android:layout_height="60dp"
+                                android:layout_marginEnd="6dp"
+                                android:layout_weight="1"
+                                android:checkable="true"
+                                android:minWidth="0dp"
+                                android:paddingLeft="8dp"
+                                android:paddingRight="8dp"
+                                android:text="@string/preset_indefinite"
+                                android:textAllCaps="false"
+                                android:textAppearance="?attr/textAppearanceTitleMedium"
+                                app:toggleCheckedStateOnClick="false" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/radio30"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="48dp"
-                            android:layout_weight="1"
-                            android:contentDescription="@string/preset_30"
-                            android:insetBottom="0dp"
-                            android:insetLeft="0dp"
-                            android:insetRight="0dp"
-                            android:insetTop="0dp"
-                            android:minWidth="0dp"
-                            android:minHeight="48dp"
-                            android:paddingLeft="4dp"
-                            android:paddingRight="4dp"
-                            android:text="@string/preset_short_30"
-                            android:textAllCaps="false" />
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/radio15"
+                                style="@style/Widget.KeepAwake.Button.Preset"
+                                android:layout_width="0dp"
+                                android:layout_height="60dp"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1"
+                                android:checkable="true"
+                                android:minWidth="0dp"
+                                android:paddingLeft="8dp"
+                                android:paddingRight="8dp"
+                                android:text="@string/preset_15"
+                                android:textAllCaps="false"
+                                android:textAppearance="?attr/textAppearanceTitleMedium"
+                                app:toggleCheckedStateOnClick="false" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/radio60"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="48dp"
-                            android:layout_weight="1"
-                            android:contentDescription="@string/preset_60"
-                            android:insetBottom="0dp"
-                            android:insetLeft="0dp"
-                            android:insetRight="0dp"
-                            android:insetTop="0dp"
-                            android:minWidth="0dp"
-                            android:minHeight="48dp"
-                            android:paddingLeft="4dp"
-                            android:paddingRight="4dp"
-                            android:text="@string/preset_short_60"
-                            android:textAllCaps="false" />
+                        </LinearLayout>
 
-                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                        <LinearLayout
+                            android:id="@+id/presetRowBottom"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:baselineAligned="false"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/radio30"
+                                style="@style/Widget.KeepAwake.Button.Preset"
+                                android:layout_width="0dp"
+                                android:layout_height="60dp"
+                                android:layout_marginEnd="6dp"
+                                android:layout_weight="1"
+                                android:checkable="true"
+                                android:minWidth="0dp"
+                                android:paddingLeft="8dp"
+                                android:paddingRight="8dp"
+                                android:text="@string/preset_30"
+                                android:textAllCaps="false"
+                                android:textAppearance="?attr/textAppearanceTitleMedium"
+                                app:toggleCheckedStateOnClick="false" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/radio60"
+                                style="@style/Widget.KeepAwake.Button.Preset"
+                                android:layout_width="0dp"
+                                android:layout_height="60dp"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1"
+                                android:checkable="true"
+                                android:minWidth="0dp"
+                                android:paddingLeft="8dp"
+                                android:paddingRight="8dp"
+                                android:text="@string/preset_60"
+                                android:textAllCaps="false"
+                                android:textAppearance="?attr/textAppearanceTitleMedium"
+                                app:toggleCheckedStateOnClick="false" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/toggleButton"
                         style="@style/Widget.KeepAwake.Button.Pill"
                         android:layout_width="match_parent"
-                        android:layout_height="60dp"
-                        android:layout_marginTop="16dp"
+                        android:layout_height="64dp"
+                        android:layout_marginTop="20dp"
                         android:text="@string/toggle_on"
                         android:textAllCaps="false"
                         android:textAppearance="?attr/textAppearanceTitleMedium"
                         app:icon="@drawable/ic_power"
                         app:iconGravity="textStart"
                         app:iconPadding="10dp"
-                        app:iconSize="22dp" />
+                        app:iconSize="24dp" />
 
                 </LinearLayout>
 
@@ -220,7 +230,7 @@
                 style="@style/Widget.Material3.CardView.Filled"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="16dp"
                 app:cardBackgroundColor="?attr/colorSurfaceContainer"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="0dp"
@@ -275,7 +285,7 @@
                 style="@style/Widget.Material3.CardView.Filled"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 app:cardBackgroundColor="?attr/colorSurfaceContainer"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="0dp"

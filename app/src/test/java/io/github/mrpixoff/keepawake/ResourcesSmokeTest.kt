@@ -6,13 +6,13 @@ import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.R as AppCompatR
 import com.google.android.material.R as MaterialR
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.color.MaterialColors
 import io.github.mrpixoff.keepawake.core.Preset
 import io.github.mrpixoff.keepawake.databinding.ActivityMainBinding
@@ -108,14 +108,19 @@ class ResourcesSmokeTest {
         assertTrue(binding.permissionsCard is MaterialCardView)
         assertTrue(binding.toggleButton is MaterialButton)
         assertTrue(binding.helpButton is MaterialButton)
-        assertTrue(binding.presetGroup is MaterialButtonToggleGroup)
-        assertTrue(binding.presetGroup.isSingleSelection)
-        assertTrue(binding.presetGroup.isSelectionRequired)
-        assertTrue(binding.radioIndefinite is MaterialButton)
+        assertTrue(binding.presetGrid is LinearLayout)
+        assertTrue(binding.presetRowTop is LinearLayout)
+        assertTrue(binding.presetRowBottom is LinearLayout)
+        assertEquals(2, binding.presetRowTop.childCount)
+        assertEquals(2, binding.presetRowBottom.childCount)
         val density = app.resources.displayMetrics.density
-        val minTouchPx = (48 * density).toInt()
+        val minPresetHeightPx = (56 * density).toInt()
         listOf(binding.radioIndefinite, binding.radio15, binding.radio30, binding.radio60).forEach { button ->
-            assertTrue("Preset buttons need a >= 48dp touch target", button.minHeight >= minTouchPx)
+            assertTrue("Preset tiles must be checkable", button.isCheckable)
+            assertTrue(
+                "Preset tiles need a >= 56dp touch target",
+                button.layoutParams.height >= minPresetHeightPx
+            )
         }
         assertTrue(binding.wavyProgress is WavyProgressView)
         assertEquals(32f * density, binding.statusCard.radius, 0.5f)

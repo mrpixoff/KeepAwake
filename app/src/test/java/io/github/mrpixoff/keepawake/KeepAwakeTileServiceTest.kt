@@ -1,6 +1,5 @@
 package io.github.mrpixoff.keepawake
 
-import android.content.Intent
 import android.provider.Settings
 import android.service.quicksettings.Tile
 import io.github.mrpixoff.keepawake.core.Constants

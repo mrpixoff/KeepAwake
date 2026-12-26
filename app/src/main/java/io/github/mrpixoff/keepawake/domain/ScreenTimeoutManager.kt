@@ -36,8 +36,6 @@ class ScreenTimeoutManager(
         return true
     }
 
-    fun hasSavedOriginal(): Boolean = store.load().originalTimeoutMs != null
-
     fun currentTimeoutMs(): Int = gateway.getTimeoutMs()
 
     /**

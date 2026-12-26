@@ -11,7 +11,6 @@ import androidx.annotation.AttrRes
 import androidx.appcompat.R as AppCompatR
 import com.google.android.material.R as MaterialR
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.color.MaterialColors
 import io.github.mrpixoff.keepawake.core.Constants
 import io.github.mrpixoff.keepawake.core.Preset
@@ -102,9 +101,15 @@ class MainActivityTest {
     @Test
     fun preset_selection_is_persisted_for_the_tile() {
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        val radio30 = activity.findViewById<MaterialButton>(R.id.radio30)
 
-        activity.findViewById<MaterialButtonToggleGroup>(R.id.presetGroup).check(R.id.radio30)
+        radio30.performClick()
 
+        assertEquals(Preset.MIN_30, AppContainer.selectedPreset())
+        assertTrue(radio30.isChecked)
+        // Clicking the already selected tile must keep it selected.
+        radio30.performClick()
+        assertTrue(radio30.isChecked)
         assertEquals(Preset.MIN_30, AppContainer.selectedPreset())
     }
 
