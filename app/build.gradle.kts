@@ -24,8 +24,8 @@ android {
         applicationId = "io.github.mrpixoff.keepawake"
         minSdk = 24
         targetSdk = 35
-        versionCode = 9
-        versionName = "0.9.0-beta"
+        versionCode = 10
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

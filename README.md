@@ -5,7 +5,7 @@
   <sub>An Android utility that keeps the screen on until you turn it off or the timer fires.</sub></p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-v0.9.0--beta-orange?style=flat-square" alt="Version v0.9.0-beta">
+    <img src="https://img.shields.io/badge/version-v1.0.0-blue?style=flat-square" alt="Version v1.0.0">
     <img src="https://img.shields.io/badge/platform-Android%208.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+">
     <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License MIT">
   </p>
@@ -18,8 +18,8 @@
   </table>
 </div>
 
-> **v0.9.0-beta (Pre-release).** 144 юнит-теста; на разных OEM-прошивках поведение может отличаться.<br>
-> **v0.9.0-beta (Pre-release).** 144 unit tests; behavior may vary across OEM firmware.
+> **v1.0.0.** 144 юнит-теста; на разных OEM-прошивках поведение может отличаться.<br>
+> **v1.0.0.** 144 unit tests; behavior may vary across OEM firmware.
 
 ---
 
@@ -63,7 +63,7 @@ The app also uses `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, and foreground-service 
 
 ## Установка
 
-1. Скачайте `KeepAwake-v0.9.0-beta.apk` в разделе [Releases](../../releases).
+1. Скачайте `KeepAwake-v1.0.0.apk` в разделе [Releases](../../releases).
 2. Разрешите установку из неизвестного источника, если Android попросит.
 3. Установите APK. Нужен Android 8.0 / API 24 или новее.
 4. Запустите KeepAwake и выдайте разрешение **«Изменение системных настроек»** (`WRITE_SETTINGS`).
@@ -74,7 +74,7 @@ The app also uses `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, and foreground-service 
 
 ## Installation
 
-1. Download `KeepAwake-v0.9.0-beta.apk` from [Releases](../../releases).
+1. Download `KeepAwake-v1.0.0.apk` from [Releases](../../releases).
 2. Allow installation from unknown sources if Android prompts.
 3. Install the APK. Android 8.0 / API 24 or newer is required.
 4. Launch KeepAwake and grant **Modify system settings** (`WRITE_SETTINGS`).
